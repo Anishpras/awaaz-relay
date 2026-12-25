@@ -44,7 +44,7 @@ Both local servers use [localhost:3000](http://localhost:3000). Stop the develop
 
 With a server key configured, try the Hindi sample conversation or use a live caption. Select a second language and click **Translate** to see [Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) alongside the original. Click **Suggest reply** to request a short [Sarvam 105B Conversations](https://docs.sarvam.ai/api/token-factory/chat-completions) draft in the caption language. Review it, then select **Use draft** to edit it before choosing **Show text** or **Speak**. Use the same conversation language as the caption and an empty composer to insert a draft.
 
-Each action sends only the selected caption (up to 400 characters) and language settings to Sarvam. Suggestions can be wrong and are never spoken automatically. Requests may use API credits. The hosted device demo has these server features disabled.
+Translation and drafting send the selected caption (up to 400 characters) and language settings to Sarvam. **Check for commitments** optionally sends just the suggested draft to [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/decisions-api). A score of 0.5 or higher flags possible consent or promises. This heuristic can miss commitments and does not cover later edits. Suggestions can be wrong and are never spoken automatically. Requests may use API credits. The hosted device demo has these server features disabled.
 
 ## Privacy and limitations
 

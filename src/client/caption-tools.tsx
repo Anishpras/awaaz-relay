@@ -13,26 +13,27 @@ export function CaptionTools({ text, locale, canInsert, onInsert }: Props) {
   const [target, setTarget] = useState<Locale>(
     locale === "en-IN" ? "hi-IN" : "en-IN",
   );
-  const [pending, setPending] = useState<Action | null>(null);
+  const [pending, setPending] = useState<Action | "review" | null>(null);
   const [result, setResult] = useState<{
     action: Action;
     value: string;
+    review?: string;
   } | null>(null);
   const [error, setError] = useState("");
   const current = useRef<AbortController | null>(null);
   useEffect(() => () => current.current?.abort(), []);
 
-  async function run(action: Action) {
+  async function run(action: Action | "review") {
     if (current.current) return;
     const controller = new AbortController();
     current.current = controller;
     setPending(action);
-    setResult(null);
+    if (action !== "review") setResult(null);
     setError("");
     try {
       const response = await fetch("/api/" + action, {
         method: "POST",
-        body: text,
+        body: action === "review" ? result?.value : text,
         signal: controller.signal,
         headers: { "X-Language": locale, "X-Target-Language": target },
       });
@@ -45,10 +46,22 @@ export function CaptionTools({ text, locale, canInsert, onInsert }: Props) {
         typeof data.value !== "string"
       )
         throw Error();
-      setResult({ action, value: data.value });
+      if (action === "review") {
+        if (data.value !== "possible" && data.value !== "unlikely")
+          throw Error();
+        const review =
+          data.value === "possible"
+            ? "This may agree to something or make a promise. Check the wording."
+            : "No obvious commitment detected. Read the draft carefully.";
+        setResult((previous) => previous && { ...previous, review });
+      } else setResult({ action, value: data.value });
     } catch {
       if (!controller.signal.aborted)
-        setError("Couldn’t process this caption. Please try again.");
+        setError(
+          action === "review"
+            ? "Draft check unavailable. Review it yourself."
+            : "Couldn’t process this caption. Please try again.",
+        );
     } finally {
       current.current = null;
       setPending(null);
@@ -94,7 +107,12 @@ export function CaptionTools({ text, locale, canInsert, onInsert }: Props) {
         </button>
       </div>
       <div role="status">
-        {pending && (pending === "translate" ? "Translating…" : "Drafting…")}
+        {pending &&
+          (pending === "translate"
+            ? "Translating…"
+            : pending === "review"
+              ? "Checking…"
+              : "Drafting…")}
         {error}
         {result && (
           <>
@@ -109,6 +127,18 @@ export function CaptionTools({ text, locale, canInsert, onInsert }: Props) {
             >
               {result.value}
             </div>
+            {result.action === "suggest" &&
+              (result.review ? (
+                <small>{result.review}</small>
+              ) : (
+                <button
+                  type="button"
+                  disabled={!!pending}
+                  onClick={() => run("review")}
+                >
+                  Check for commitments
+                </button>
+              ))}
             {result.action === "suggest" &&
               (canInsert ? (
                 <button type="button" onClick={() => onInsert(result.value)}>

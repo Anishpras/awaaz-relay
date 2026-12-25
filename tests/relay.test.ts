@@ -243,3 +243,28 @@ test("caption tools require a key, validate target languages and reject unusable
     assert.equal(result.status, 502);
   }
 });
+
+test("Prism checks only the draft and rejects invalid probabilities", async () => {
+  for (const score of [0, 0.49, 0.5, 1, 2, -1, null, "1"]) {
+    const response = await relay(
+      request("I will call"),
+      "review",
+      "test",
+      async (url, options) => {
+        assert.equal(url, "https://api.sarvam.ai/v2/systemone");
+        const body = JSON.parse(String(options.body));
+        assert.equal(body.model, "sarvam-prism");
+        assert.equal(body.state, "I will call");
+        assert.equal(body.questions.commitment.type, "noul");
+        return Response.json({ answers: { commitment: { noul: score } } });
+      },
+    );
+    if (typeof score !== "number" || score < 0 || score > 1)
+      assert.equal(response.status, 502);
+    else
+      assert.deepEqual(await response.json(), {
+        value: score >= 0.5 ? "possible" : "unlikely",
+      });
+  }
+  assert.equal((await relay(request("hello"), "review", "")).status, 503);
+});

@@ -1,0 +1,327 @@
+"use client";
+import { useState, useEffect, useRef } from "react";
+import { Wave, Conversation, Microphone } from "../client/icons";
+import { speak, capture } from "../client/speech";
+import { deviceVoice } from "../lib/audio";
+import { languages, phrases, isLocale, type Locale } from "../lib/languages";
+
+type Line = { text: string; mine: boolean; locale: Locale; sample?: boolean };
+export default function Home() {
+  const [locale, setLocale] = useState<Locale>("hi-IN");
+  const [large, setLarge] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [log, setLog] = useState<Line[]>([]);
+  const [reply, setReply] = useState("");
+  const [error, setError] = useState("");
+  const [mode, setMode] = useState<"idle" | "listening" | "speaking">("idle");
+  const active = useRef<AbortController | null>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const thread = useRef<HTMLElement>(null);
+  const voice = deviceVoice(voices, locale);
+  const speaking = mode === "speaking",
+    listening = mode === "listening";
+  const sample = !!log[0]?.sample;
+  const items = phrases[locale];
+  const empty = !reply.trim();
+  function stop() {
+    active.current?.abort();
+    active.current = null;
+    setMode("idle");
+  }
+  useEffect(() => {
+    const synth = window.speechSynthesis;
+    const refresh = () => setVoices(synth?.getVoices() ?? []);
+    refresh();
+    synth?.addEventListener("voiceschanged", refresh);
+    const abort = new AbortController();
+    if (["localhost", "127.0.0.1"].includes(location.hostname)) {
+      fetch("/api/status", { signal: abort.signal })
+        .then((r) => r.json())
+        .then((result) => setReady(result?.ready === true))
+        .catch(() => {});
+    }
+    const hide = () => {
+      if (document.hidden) stop();
+    };
+    document.addEventListener("visibilitychange", hide);
+    window.addEventListener("pagehide", stop);
+    return () => {
+      abort.abort();
+      active.current?.abort();
+      synth?.removeEventListener("voiceschanged", refresh);
+      document.removeEventListener("visibilitychange", hide);
+      window.removeEventListener("pagehide", stop);
+    };
+  }, []);
+  useEffect(() => {
+    if (thread.current) thread.current.scrollTop = thread.current.scrollHeight;
+  }, [log, large]);
+  function append(text: string, mine: boolean) {
+    setLog((previous) => [
+      ...(previous[0]?.sample ? [] : previous),
+      { text, mine, locale },
+    ]);
+  }
+  function show() {
+    if (empty || speaking) return;
+    setError("");
+    append(reply.trim(), true);
+    setReply("");
+    input.current?.focus();
+  }
+  async function listen() {
+    if (listening) return stop();
+    if (!ready || speaking) return;
+    const controller = new AbortController();
+    active.current = controller;
+    if (sample) setLog([]);
+    setError("");
+    setMode("listening");
+    const fail = (message: string) => {
+      if (controller.signal.aborted) return;
+      stop();
+      setError(message);
+    };
+    try {
+      await capture(
+        locale,
+        controller.signal,
+        (text) => append(text, false),
+        fail,
+      );
+    } catch {
+      fail("Microphone unavailable. Check permissions or use Show text.");
+    }
+  }
+  async function play() {
+    if (speaking || empty || (!ready && !voice)) return;
+    stop();
+    const controller = new AbortController();
+    active.current = controller;
+    setMode("speaking");
+    setError("");
+    try {
+      await speak(
+        reply.trim(),
+        locale,
+        ready ? undefined : voice,
+        AbortSignal.any([controller.signal, AbortSignal.timeout(90000)]),
+      );
+      if (!controller.signal.aborted) {
+        append(reply.trim(), true);
+        setReply("");
+      }
+    } catch {
+      if (!controller.signal.aborted)
+        setError("Voice unavailable. Try Show text.");
+    } finally {
+      if (active.current === controller) {
+        active.current = null;
+        setMode("idle");
+        input.current?.focus();
+      }
+    }
+  }
+  const status =
+    error ||
+    (speaking
+      ? "Speaking…"
+      : listening
+        ? "Listening…"
+        : sample
+          ? "Sample conversation"
+          : ready
+            ? "Sarvam · Microphone off"
+            : voice
+              ? "Device voice · " + voice.name
+              : "No local voice for this language · Use Show text");
+  return (
+    <>
+      <header>
+        <div className="brand">
+          <Wave />
+          Awaaz Relay
+        </div>
+        <button
+          id="size"
+          aria-label="Larger captions"
+          aria-pressed={large}
+          onClick={() => setLarge(!large)}
+        >
+          Aa
+        </button>
+        <select
+          id="lang"
+          aria-label="Conversation language"
+          value={locale}
+          disabled={mode !== "idle"}
+          onChange={(e) => {
+            const code = e.target.value;
+            if (isLocale(code)) {
+              setLocale(code);
+              setError("");
+              if (sample) setLog([]);
+            }
+          }}
+        >
+          {Object.entries(languages).map(([code, label]) => (
+            <option key={code} value={code}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </header>
+      <main className={large ? "large" : ""}>
+        <div className="toolbar">
+          <h1>In-room conversation</h1>
+          <button
+            id="clear"
+            disabled={
+              speaking || (!log.length && !reply && !listening && !error)
+            }
+            onClick={() => {
+              stop();
+              setReply("");
+              setLog([]);
+              setError("");
+            }}
+          >
+            Clear
+          </button>
+        </div>
+        <section ref={thread} id="thread" aria-label="Conversation">
+          {!log.length && (
+            <div id="intro">
+              <Conversation />
+              <h2>Talk at your own pace</h2>
+              <p>
+                {ready
+                  ? "Read what someone says as they pause. Type a reply to show or speak aloud."
+                  : "Choose a quick reply or type your own. Show it in large text or use an installed voice."}
+              </p>
+              <button
+                id="demo"
+                disabled={mode !== "idle"}
+                onClick={() => {
+                  setError("");
+                  setLog([
+                    { text: items[4], mine: false, sample: true, locale },
+                    { text: items[5], mine: true, sample: true, locale },
+                  ]);
+                }}
+              >
+                Try a sample conversation
+              </button>
+            </div>
+          )}
+          <div id="log" role="log" aria-live="polite">
+            {log.map((line, index) => (
+              <article
+                key={index}
+                lang={line.locale}
+                className={line.mine ? "mine" : ""}
+              >
+                <small lang="en">
+                  {line.sample ? "Sample · " : ""}
+                  {line.mine ? "You" : "In the room"}
+                </small>
+                {line.text}
+              </article>
+            ))}
+          </div>
+        </section>
+        <div id="status" role="status">
+          {status}
+        </div>
+        <div id="phrases" aria-label="Quick replies">
+          {items.slice(0, 4).map((text) => (
+            <button
+              key={text}
+              lang={locale}
+              disabled={speaking}
+              onClick={() => {
+                const el = input.current;
+                if (!el) return;
+                const pos = el.selectionStart;
+                const next =
+                  reply.slice(0, pos) + text + reply.slice(el.selectionEnd);
+                if (next.length > 400)
+                  return setError("Replies can contain up to 400 characters.");
+                setError("");
+                setReply(next);
+                el.focus();
+                requestAnimationFrame(() =>
+                  el.setSelectionRange(pos + text.length, pos + text.length),
+                );
+              }}
+            >
+              {text}
+            </button>
+          ))}
+        </div>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void play();
+          }}
+        >
+          <textarea
+            id="reply"
+            ref={input}
+            lang={locale}
+            rows={2}
+            maxLength={400}
+            placeholder="Type your reply…"
+            aria-label="Your reply"
+            readOnly={speaking}
+            value={reply}
+            onChange={(event) => {
+              setReply(event.target.value);
+              setError("");
+            }}
+          />
+          <div className="actions">
+            <button
+              id="listen"
+              type="button"
+              hidden={!ready}
+              disabled={speaking}
+              aria-pressed={listening}
+              onClick={listen}
+            >
+              <Microphone />
+              {listening ? "Stop" : "Listen"}
+            </button>
+            <button
+              id="show"
+              type="button"
+              disabled={speaking || empty}
+              onClick={show}
+            >
+              Show text
+            </button>
+            {speaking ? (
+              <button type="button" id="speak" onClick={stop}>
+                Stop
+              </button>
+            ) : (
+              <button
+                id="speak"
+                type="submit"
+                disabled={empty || (!ready && !voice)}
+              >
+                Speak
+              </button>
+            )}
+          </div>
+        </form>
+        <footer>
+          {ready
+            ? "Voice features send audio or text to Sarvam. Get consent before listening."
+            : "Device mode · Replies stay in this tab and use installed voices only. Live captions require the Sarvam server."}
+        </footer>
+      </main>
+    </>
+  );
+}

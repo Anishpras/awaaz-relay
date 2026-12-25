@@ -1,0 +1,32 @@
+{
+  "name": "awaaz-relay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "worklet": "tsc -p worklet",
+    "dev": "npm run worklet && next dev -H 127.0.0.1 -p 4173",
+    "build": "npm run worklet && next build --webpack",
+    "start": "next start -H 127.0.0.1 -p 4173",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run worklet && tsx --test tests/*.test.ts",
+    "format": "prettier --write src tests worklet next.config.ts",
+    "check": "prettier --check src tests worklet next.config.ts && npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "prettier": "3.10.3",
+    "tsx": "4.23.16",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

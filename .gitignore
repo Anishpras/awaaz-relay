@@ -1,0 +1,12 @@
+.env*
+node_modules/
+.DS_Store
+*.wav
+*.log
+dist/
+.vercel/
+
+.next/
+next-env.d.ts
+*.tsbuildinfo
+public/mic.js

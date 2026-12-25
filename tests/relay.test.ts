@@ -93,6 +93,7 @@ test("invalid upstream data and private error bodies stay off the client", async
   }
 });
 test("every language offers four shortcuts and a sample exchange", () => {
+  assert.equal(Object.keys(languages).length, 11);
   for (const locale of Object.keys(languages)) {
     assert.ok(isLocale(locale));
     assert.equal(phrases[locale].length, 6);
@@ -100,7 +101,7 @@ test("every language offers four shortcuts and a sample exchange", () => {
   }
 });
 
-test("Saaras preserves WAV bytes across all six locales and four sample rates", async () => {
+test("Saaras preserves WAV bytes across all supported locales and four sample rates", async () => {
   for (const locale of Object.keys(languages)) {
     for (const rate of [8000, 16000, 24000, 48000]) {
       const samples = Float32Array.from(
@@ -143,7 +144,7 @@ test("base64 text is rejected before upload, even when it represents valid WAV",
   assert.equal(result.status, 400);
 });
 
-test("all six languages round-trip a full reply without changing Unicode text", async () => {
+test("all supported languages round-trip a full reply without changing Unicode text", async () => {
   for (const locale of Object.keys(languages)) {
     assert.ok(isLocale(locale));
     const text = phrases[locale][5];

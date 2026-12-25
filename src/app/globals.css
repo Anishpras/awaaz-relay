@@ -352,3 +352,66 @@ form .actions:has(#listen[hidden]) {
 .large .caption-result {
   font-size: 32px;
 }
+.card-open {
+  margin-top: 10px;
+  font-size: 15px;
+  background: transparent;
+  border: 1px solid currentColor;
+  padding: 6px 12px;
+}
+dialog {
+  padding: 0;
+  border: none;
+  margin: 0;
+  background: var(--ink);
+  color: white;
+  width: 100vw;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+}
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+dialog::backdrop {
+  background: var(--ink);
+}
+.card-controls {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px;
+  gap: 8px;
+}
+.card-controls button {
+  background: var(--paper);
+  color: var(--ink);
+}
+.card-controls button[aria-pressed="true"] {
+  background: var(--peach);
+}
+.card-body {
+  display: flex;
+  flex: 1;
+  overflow: auto;
+  padding: 5vw;
+  font-size: clamp(42px, 8vw, 108px);
+  line-height: 1.35;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.card-body div {
+  margin: auto;
+  max-width: 100%;
+}
+.card-body[data-flipped="true"] {
+  transform: rotate(180deg);
+}
+
+.walkthrough {
+  color: var(--ink);
+  font-size: 16px;
+  text-underline-offset: 4px;
+  padding: 8px;
+}

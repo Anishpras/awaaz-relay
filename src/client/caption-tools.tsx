@@ -123,7 +123,10 @@ export function CaptionTools({ text, locale, canInsert, onInsert }: Props) {
             </small>
             <div
               className="caption-result"
-              lang={result.action === "translate" ? target : locale}
+              lang={(result.action === "translate" ? target : locale).replace(
+                "od-IN",
+                "or-IN",
+              )}
             >
               {result.value}
             </div>

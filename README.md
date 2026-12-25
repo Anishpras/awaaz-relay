@@ -1,6 +1,14 @@
 # Awaaz Relay
 
-A face-to-face conversation aid for families. Read captions when someone pauses, then type a reply to show in large text or play aloud. Quick phrases are available in Hindi, English, Tamil, Bengali, Marathi and Telugu.
+**Call Family More** · When a parent asks “Will you come home tomorrow?”, catching the question and answering it can both be hard. Awaaz Relay lets someone read the question, translate it, and respond in their own words without having to speak.
+
+[Watch the 35-second walkthrough](https://awaaz-relay-eight.vercel.app/demo.mp4) · [Try the device demo](https://awaaz-relay-eight.vercel.app/)
+
+For a family call, put the local app on a second device beside a speakerphone. Ask permission, listen through one question, then stop and review the caption. A suggested answer can accidentally make a promise. Check it, edit it and tap **Speak** when ready. Audio passes through the room, so try a quiet setting. This app cannot place or intercept calls.
+
+In person, tap **Show text** and **Show just this reply** to fill the screen without showing earlier messages. **Rotate 180°** lets a person across the table read it without taking the phone. Return with **Back to chat** or Escape.
+
+Quick replies and sample conversations support Hindi, Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam, Punjabi, Odia and English.
 
 ## Try the device demo
 
@@ -53,6 +61,8 @@ Local development and production scripts bind to loopback. The public Vercel dem
 Captions use 16 kHz mono WAV segments after about half a second of quiet or eight seconds of speech. Background noise can affect the pause detector. The app uses a stock voice. There is no phone connection or voice cloning in this version.
 
 ## Verification
+
+On 25 December, we tested a short tea question in each of the ten Indian languages through Bulbul, Saaras and translation to English. All returned usable responses. Odia transcription differed slightly in wording. The walkthrough uses screenshots from a local run with synthetic Hindi microphone input, actual API responses and the resulting speech. These checks do not establish accuracy for real calls or noisy rooms.
 
 Run `pnpm check` for formatting, strict type checking, and route handler, mocked API, microphone segmentation, WAV and G.711 μ-law tests. The 8 kHz tests cover audio formatting only. Live speech quality and phone interoperability require separate testing.
 

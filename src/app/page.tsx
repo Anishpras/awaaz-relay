@@ -9,6 +9,9 @@ import { languages, phrases, isLocale, type Locale } from "../lib/languages";
 type Line = { text: string; mine: boolean; locale: Locale; sample?: boolean };
 export default function Home() {
   const [locale, setLocale] = useState<Locale>("hi-IN");
+  const card = useRef<HTMLDialogElement>(null);
+  const [selected, setSelected] = useState<Line | null>(null);
+  const [flipped, setFlipped] = useState(false);
   const [large, setLarge] = useState(false);
   const [ready, setReady] = useState(false);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
@@ -195,11 +198,11 @@ export default function Home() {
           {!log.length && (
             <div id="intro">
               <Conversation />
-              <h2>Talk at your own pace</h2>
+              <h2>Stay in the family conversation</h2>
               <p>
                 {ready
-                  ? "Read what someone says as they pause. Type a reply to show or speak aloud."
-                  : "Choose a quick reply or type your own. Show it in large text or use an installed voice."}
+                  ? "Set this beside a family speakerphone call or use it face to face. Read captions, then type a reply to speak aloud."
+                  : "Choose a phrase or type a reply. Tap Show text, then show just that reply across the table."}
               </p>
               <button
                 id="demo"
@@ -214,13 +217,21 @@ export default function Home() {
               >
                 Try a sample conversation
               </button>
+              <a
+                className="walkthrough"
+                href="/demo.mp4"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Watch the Sarvam demo · 35s
+              </a>
             </div>
           )}
           <div id="log" role="log" aria-live="polite">
             {log.map((line, index) => (
               <article
                 key={index}
-                lang={line.locale}
+                lang={line.locale === "od-IN" ? "or-IN" : line.locale}
                 className={line.mine ? "mine" : ""}
               >
                 <small lang="en">
@@ -228,6 +239,21 @@ export default function Home() {
                   {line.mine ? "You" : "In the room"}
                 </small>
                 {line.text}
+                {line.mine && (
+                  <button
+                    type="button"
+                    className="card-open"
+                    lang="en"
+                    onClick={() => {
+                      stop();
+                      setSelected(line);
+                      setFlipped(false);
+                      card.current?.showModal();
+                    }}
+                  >
+                    Show just this reply
+                  </button>
+                )}
                 {ready && !line.mine && line.text.length <= 400 && (
                   <CaptionTools
                     key={line.locale + line.text}
@@ -252,7 +278,7 @@ export default function Home() {
           {items.slice(0, 4).map((text) => (
             <button
               key={text}
-              lang={locale}
+              lang={locale === "od-IN" ? "or-IN" : locale}
               disabled={speaking}
               onClick={() => {
                 const el = input.current;
@@ -283,7 +309,7 @@ export default function Home() {
           <textarea
             id="reply"
             ref={input}
-            lang={locale}
+            lang={locale === "od-IN" ? "or-IN" : locale}
             rows={2}
             maxLength={400}
             placeholder="Type your reply…"
@@ -336,6 +362,29 @@ export default function Home() {
             : "Device mode · Replies stay in this tab and use installed voices only. Live captions require the Sarvam server."}
         </footer>
       </main>
+      <dialog
+        ref={card}
+        aria-label="Single reply"
+        onClose={() => setSelected(null)}
+      >
+        <div className="card-controls">
+          <button
+            type="button"
+            aria-pressed={flipped}
+            onClick={() => setFlipped(!flipped)}
+          >
+            Rotate 180°
+          </button>
+          <button type="button" onClick={() => card.current?.close()}>
+            Back to chat
+          </button>
+        </div>
+        <div className="card-body" data-flipped={flipped}>
+          <div lang={selected?.locale === "od-IN" ? "or-IN" : selected?.locale}>
+            {selected?.text}
+          </div>
+        </div>
+      </dialog>
     </>
   );
 }

@@ -52,7 +52,7 @@ export function deviceVoice<
   T extends Pick<SpeechSynthesisVoice, "lang" | "localService">,
 >(voices: readonly T[], locale: string) {
   const normalize = (tag: string) => tag.replaceAll("_", "-").toLowerCase();
-  const target = normalize(locale);
+  const target = normalize(locale === "od-IN" ? "or-IN" : locale);
   const local = voices.filter((v) => v.localService);
   return (
     local.find((v) => normalize(v.lang) === target) ??

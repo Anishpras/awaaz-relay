@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { CaptionTools } from "../client/caption-tools";
 import { Wave, Conversation, Microphone } from "../client/icons";
 import { speak, capture } from "../client/speech";
 import { deviceVoice } from "../lib/audio";
@@ -227,6 +228,19 @@ export default function Home() {
                   {line.mine ? "You" : "In the room"}
                 </small>
                 {line.text}
+                {ready && !line.mine && line.text.length <= 400 && (
+                  <CaptionTools
+                    key={line.locale + line.text}
+                    locale={line.locale}
+                    text={line.text}
+                    canInsert={!reply && !speaking && line.locale === locale}
+                    onInsert={(draft) => {
+                      setReply(draft);
+                      setError("");
+                      input.current?.focus();
+                    }}
+                  />
+                )}
               </article>
             ))}
           </div>
@@ -318,7 +332,7 @@ export default function Home() {
         </form>
         <footer>
           {ready
-            ? "Voice features send audio or text to Sarvam. Get consent before listening."
+            ? "Voice tools send audio or text to Sarvam. Translate and Suggest reply send only the selected caption. Get consent before listening."
             : "Device mode · Replies stay in this tab and use installed voices only. Live captions require the Sarvam server."}
         </footer>
       </main>

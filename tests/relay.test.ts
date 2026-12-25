@@ -162,3 +162,84 @@ test("all six languages round-trip a full reply without changing Unicode text", 
     assert.equal(response.status, 200, locale);
   }
 });
+
+test("translation sends one caption for every supported source and target pair", async () => {
+  for (const source of Object.keys(languages))
+    for (const target of Object.keys(languages)) {
+      const response = await relay(
+        request("नमस्ते", { "x-language": source, "x-target-language": target }),
+        "translate",
+        "test",
+        async (url, { body }) => {
+          assert.equal(url, "https://api.sarvam.ai/translate");
+          assert.equal(typeof body, "string");
+          assert.deepEqual(JSON.parse(String(body)), {
+            model: "sarvam-translate:v1",
+            input: "नमस्ते",
+            source_language_code: source,
+            target_language_code: target,
+          });
+          return Response.json({ translated_text: "Hello" });
+        },
+      );
+      if (source === target) assert.equal(response.status, 400);
+      else assert.deepEqual(await response.json(), { value: "Hello" });
+    }
+});
+test("reply drafts use the caption as user content and only return editable text", async () => {
+  const response = await relay(
+    request("चाय पियोगे?"),
+    "suggest",
+    "test",
+    async (url, { body }) => {
+      assert.equal(url, "https://api.sarvam.ai/v2/chat/completions");
+      const data = JSON.parse(String(body));
+      assert.equal(data.model, "sarvam-105b-conversations");
+      assert.equal(data.messages.length, 2);
+      assert.match(data.messages[0].content, /hi-IN/);
+      assert.deepEqual(data.messages[1], {
+        role: "user",
+        content: "चाय पियोगे?",
+      });
+      return Response.json({ choices: [{ message: { content: "एक मिनट" } }] });
+    },
+  );
+  assert.deepEqual(await response.json(), { value: "एक मिनट" });
+});
+test("caption tools require a key, validate target languages and reject unusable output", async () => {
+  const unexpected = async () => assert.fail();
+  for (const mode of ["suggest", "translate"] as const) {
+    assert.equal(
+      (await relay(request("text"), mode, "", unexpected)).status,
+      503,
+    );
+    assert.equal(
+      (
+        await relay(
+          request("text", { origin: "https://example.com" }),
+          mode,
+          "test",
+          unexpected,
+        )
+      ).status,
+      403,
+    );
+  }
+  assert.equal(
+    (
+      await relay(
+        request("text", { "x-target-language": "invalid" }),
+        "translate",
+        "test",
+        unexpected,
+      )
+    ).status,
+    400,
+  );
+  for (const content of [" ", "a".repeat(401), null]) {
+    const result = await relay(request("text"), "suggest", "test", async () =>
+      Response.json({ choices: [{ message: { content } }] }),
+    );
+    assert.equal(result.status, 502);
+  }
+});

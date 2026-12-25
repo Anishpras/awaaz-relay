@@ -329,3 +329,26 @@ footer {
 form .actions:has(#listen[hidden]) {
   justify-content: flex-end;
 }
+
+.caption-tools {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.caption-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.caption-tools :is(button, select) {
+  font-size: 16px;
+  padding: 6px 10px;
+}
+.caption-result {
+  font-size: 24px;
+  margin: 6px 0;
+}
+.large .caption-result {
+  font-size: 32px;
+}

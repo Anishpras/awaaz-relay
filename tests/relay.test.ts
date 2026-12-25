@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { relay } from "../src/server/relay";
 import { wav } from "../src/lib/audio";
 import { languages, phrases, isLocale } from "../src/lib/languages";
-const host = "127.0.0.1:4173";
+const host = "localhost:3000";
 function request(body: BodyInit, headers: Record<string, string> = {}) {
   return new Request("http://" + host, {
     method: "POST",
@@ -97,5 +97,68 @@ test("every language offers four shortcuts and a sample exchange", () => {
     assert.ok(isLocale(locale));
     assert.equal(phrases[locale].length, 6);
     assert.ok(phrases[locale].every(Boolean));
+  }
+});
+
+test("Saaras preserves WAV bytes across all six locales and four sample rates", async () => {
+  for (const locale of Object.keys(languages)) {
+    for (const rate of [8000, 16000, 24000, 48000]) {
+      const samples = Float32Array.from(
+        { length: rate / 10 },
+        (_, i) => 0.125 * Math.sin((2 * Math.PI * 440 * i) / rate),
+      );
+      const original = wav(samples, rate);
+      const response = await relay(
+        request(original, { "x-language": locale }),
+        "listen",
+        "test-only",
+        async (_, { body }) => {
+          assert.ok(body instanceof FormData);
+          assert.equal(body.get("language_code"), locale);
+          assert.equal(body.get("mode"), "transcribe");
+          const file = body.get("file");
+          assert.ok(file instanceof File);
+          assert.equal(file.name, "phrase.wav");
+          assert.deepEqual(
+            new Uint8Array(await file.arrayBuffer()),
+            new Uint8Array(original),
+          );
+          return Response.json({ transcript: "" });
+        },
+      );
+      assert.equal(response.status, 200, locale + " at " + rate + " Hz");
+      assert.deepEqual(await response.json(), { value: "" });
+    }
+  }
+});
+
+test("base64 text is rejected before upload, even when it represents valid WAV", async () => {
+  const encoded = Buffer.from(wav([0.25, 0, -0.25])).toString("base64");
+  const result = await relay(
+    request(encoded),
+    "listen",
+    "test-only",
+    async () => assert.fail(),
+  );
+  assert.equal(result.status, 400);
+});
+
+test("all six languages round-trip a full reply without changing Unicode text", async () => {
+  for (const locale of Object.keys(languages)) {
+    assert.ok(isLocale(locale));
+    const text = phrases[locale][5];
+    const response = await relay(
+      request(text, { "x-language": locale }),
+      "speak",
+      "test-only",
+      async (_, { body }) => {
+        assert.ok(typeof body === "string");
+        const payload = JSON.parse(body);
+        assert.equal(payload.language_code, locale);
+        assert.equal(payload.text, text);
+        return Response.json({ audios: ["YWJj"] });
+      },
+    );
+    assert.equal(response.status, 200, locale);
   }
 });

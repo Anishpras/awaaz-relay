@@ -10,3 +10,7 @@ dist/
 next-env.d.ts
 *.tsbuildinfo
 public/mic.js
+
+# Local alternatives to the canonical pnpm lockfile
+/package-lock.json
+/yarn.lock

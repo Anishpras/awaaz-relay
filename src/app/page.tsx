@@ -243,7 +243,7 @@ export default function Home() {
                 target="_blank"
                 rel="noreferrer"
               >
-                Watch the Hindi + Hinglish demo
+                Watch Chai for Two · 1:04
               </a>
             </div>
           )}

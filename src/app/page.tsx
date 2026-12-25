@@ -239,11 +239,11 @@ export default function Home() {
               </button>
               <a
                 className="walkthrough"
-                href="/demo.mp4"
+                href="/demo"
                 target="_blank"
                 rel="noreferrer"
               >
-                Watch Chai for Two · 1:04
+                Watch Chai for Two · 1:56
               </a>
             </div>
           )}

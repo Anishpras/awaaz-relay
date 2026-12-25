@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { Practice } from "../client/practice";
 import { CaptionTools } from "../client/caption-tools";
 import { Wave, Conversation, Microphone } from "../client/icons";
 import { speak, capture } from "../client/speech";
@@ -21,6 +22,7 @@ type Line = {
   note?: boolean;
 };
 export default function Home() {
+  const [practice, setPractice] = useState(false);
   const [locale, setLocale] = useState<Locale>("hi-IN");
   const card = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState<Line | null>(null);
@@ -74,9 +76,11 @@ export default function Home() {
     };
   }, []);
   useEffect(() => {
-    if (thread.current) thread.current.scrollTop = thread.current.scrollHeight;
-  }, [log, large]);
+    if (thread.current)
+      thread.current.scrollTop = practice ? 0 : thread.current.scrollHeight;
+  }, [log, large, practice]);
   function append(text: string, mine: boolean, note = false) {
+    setPractice(false);
     setLog((previous) => [
       ...(previous[0]?.sample ? [] : previous),
       { text, mine, locale, note },
@@ -142,19 +146,20 @@ export default function Home() {
       }
     }
   }
-  const status =
-    error ||
-    (speaking
-      ? "Speaking…"
-      : listening
-        ? "Listening…"
-        : sample
-          ? "Sample conversation"
-          : ready
-            ? "Sarvam · Microphone off"
-            : voice
-              ? "Device voice · " + voice.name
-              : "No local voice for this language · Use Show text");
+  const status = practice
+    ? "Choose a script or play the Hindi clips. Exit to start your own conversation."
+    : error ||
+      (speaking
+        ? "Speaking…"
+        : listening
+          ? "Listening…"
+          : sample
+            ? "Sample conversation"
+            : ready
+              ? "Sarvam · Microphone off"
+              : voice
+                ? "Device voice · " + voice.name
+                : "No local voice for this language · Use Show text");
   return (
     <>
       <header>
@@ -178,6 +183,7 @@ export default function Home() {
           onChange={(e) => {
             const code = e.target.value;
             if (isLocale(code)) {
+              setPractice(false);
               setLocale(code);
               setError("");
               if (sample) setLog([]);
@@ -191,26 +197,40 @@ export default function Home() {
           ))}
         </select>
       </header>
-      <main className={large ? "large" : ""}>
+      <main data-practice={practice} className={large ? "large" : ""}>
         <div className="toolbar">
           <h1>In-room conversation</h1>
           <button
             id="clear"
             disabled={
-              speaking || (!log.length && !reply && !listening && !error)
+              speaking ||
+              (!practice && !log.length && !reply && !listening && !error)
             }
             onClick={() => {
               stop();
+              setPractice(false);
               setReply("");
               setLog([]);
               setError("");
             }}
           >
-            Clear
+            {practice ? "Exit demo" : "Clear"}
           </button>
         </div>
         <section ref={thread} id="thread" aria-label="Conversation">
-          {!log.length && (
+          {practice && (
+            <Practice
+              onDraft={(draft, script) => {
+                setLocale(script === "en-IN" ? "en-IN" : "hi-IN");
+                setRoman(script === "hi-Latn");
+                setPractice(false);
+                setReply(draft);
+                setError("");
+                input.current?.focus();
+              }}
+            />
+          )}
+          {!practice && !log.length && (
             <div id="intro">
               <Conversation />
               <h2>Stay in the family conversation</h2>
@@ -224,6 +244,10 @@ export default function Home() {
                 disabled={mode !== "idle"}
                 onClick={() => {
                   setError("");
+                  if (!ready && locale === "hi-IN" && !reply) {
+                    setPractice(true);
+                    return;
+                  }
                   setLog([
                     {
                       text: phrases[locale][4],
@@ -235,7 +259,9 @@ export default function Home() {
                   ]);
                 }}
               >
-                Try a sample conversation
+                {!ready && locale === "hi-IN" && !reply
+                  ? "Try the Hindi audio demo"
+                  : "Try a sample conversation"}
               </button>
               <a
                 className="walkthrough"
@@ -351,6 +377,7 @@ export default function Home() {
                 if (next.length > 400)
                   return setError("Replies can contain up to 400 characters.");
                 setError("");
+                setPractice(false);
                 setReply(next);
                 el.focus();
                 requestAnimationFrame(() =>
@@ -385,6 +412,7 @@ export default function Home() {
             readOnly={speaking}
             value={reply}
             onChange={(event) => {
+              setPractice(false);
               setReply(event.target.value);
               setError("");
             }}

@@ -14,6 +14,10 @@ Quick replies and sample conversations support Hindi, Bengali, Marathi, Tamil, T
 
 ## Try the device demo
 
+With Hindi selected and the composer empty, press **Try the Hindi audio demo**. Play Papa’s question, switch among Hindi, Hinglish and English, then choose **Preview a reply**. Play the recorded answer or select **Edit this reply** to change it and use **Show text**. The sample pairs previously generated Bulbul audio with fixed captions and translations. It needs no key, live microphone or installed voice. Edited text never plays through the sample recording.
+
+
+
 [Open Awaaz Relay](https://awaaz-relay-eight.vercel.app/) on a phone or computer. Pick a language, select a quick reply, and press **Speak** or **Show text**. Installed voices vary by device. Only local browser voices are used in this demo. If no suitable voice is installed, text still works. The sample conversation is scripted. Live microphone captions need the local server with a Sarvam key.
 
 ## Hindi and Hinglish

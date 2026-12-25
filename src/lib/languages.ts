@@ -87,3 +87,12 @@ export const phrases = {
   Locale,
   readonly [string, string, string, string, string, string]
 >;
+
+export const hinglish = [
+  "Haan",
+  "Nahi",
+  "Ek minute",
+  "Phir se kahiye",
+  "Chai piyoge?",
+  "Haan, thodi der mein.",
+] as const;

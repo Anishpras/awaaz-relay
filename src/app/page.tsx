@@ -4,9 +4,22 @@ import { CaptionTools } from "../client/caption-tools";
 import { Wave, Conversation, Microphone } from "../client/icons";
 import { speak, capture } from "../client/speech";
 import { deviceVoice } from "../lib/audio";
-import { languages, phrases, isLocale, type Locale } from "../lib/languages";
+import { InputTools } from "../client/input-tools";
+import {
+  hinglish,
+  languages,
+  phrases,
+  isLocale,
+  type Locale,
+} from "../lib/languages";
 
-type Line = { text: string; mine: boolean; locale: Locale; sample?: boolean };
+type Line = {
+  text: string;
+  mine: boolean;
+  locale: Locale;
+  sample?: boolean;
+  note?: boolean;
+};
 export default function Home() {
   const [locale, setLocale] = useState<Locale>("hi-IN");
   const card = useRef<HTMLDialogElement>(null);
@@ -26,7 +39,9 @@ export default function Home() {
   const speaking = mode === "speaking",
     listening = mode === "listening";
   const sample = !!log[0]?.sample;
-  const items = phrases[locale];
+  const [roman, setRoman] = useState(true);
+  const latin = locale === "hi-IN" && roman;
+  const items = latin ? hinglish : phrases[locale];
   const empty = !reply.trim();
   function stop() {
     active.current?.abort();
@@ -61,10 +76,10 @@ export default function Home() {
   useEffect(() => {
     if (thread.current) thread.current.scrollTop = thread.current.scrollHeight;
   }, [log, large]);
-  function append(text: string, mine: boolean) {
+  function append(text: string, mine: boolean, note = false) {
     setLog((previous) => [
       ...(previous[0]?.sample ? [] : previous),
-      { text, mine, locale },
+      { text, mine, locale, note },
     ]);
   }
   function show() {
@@ -210,7 +225,12 @@ export default function Home() {
                 onClick={() => {
                   setError("");
                   setLog([
-                    { text: items[4], mine: false, sample: true, locale },
+                    {
+                      text: phrases[locale][4],
+                      mine: false,
+                      sample: true,
+                      locale,
+                    },
                     { text: items[5], mine: true, sample: true, locale },
                   ]);
                 }}
@@ -223,7 +243,7 @@ export default function Home() {
                 target="_blank"
                 rel="noreferrer"
               >
-                Watch the Sarvam demo · 35s
+                Watch the Hindi + Hinglish demo
               </a>
             </div>
           )}
@@ -236,7 +256,11 @@ export default function Home() {
               >
                 <small lang="en">
                   {line.sample ? "Sample · " : ""}
-                  {line.mine ? "You" : "In the room"}
+                  {line.mine
+                    ? "You"
+                    : line.note
+                      ? "Family note"
+                      : "In the room"}
                 </small>
                 {line.text}
                 {line.mine && (
@@ -274,11 +298,49 @@ export default function Home() {
         <div id="status" role="status">
           {status}
         </div>
+        <div className="input-tools">
+          {locale === "hi-IN" && (
+            <div
+              className="scripts"
+              role="group"
+              aria-label="Quick reply script"
+            >
+              <button
+                type="button"
+                aria-pressed={latin}
+                onClick={() => setRoman(true)}
+              >
+                Hinglish
+              </button>
+              <button
+                type="button"
+                aria-pressed={!latin}
+                onClick={() => setRoman(false)}
+              >
+                हिन्दी
+              </button>
+            </div>
+          )}
+          {ready && (
+            <InputTools
+              locale={locale}
+              latin={latin}
+              reply={reply}
+              disabled={mode !== "idle"}
+              onNote={(text) => append(text, false, true)}
+              onDraft={(text) => {
+                setReply(text);
+                setError("");
+                input.current?.focus();
+              }}
+            />
+          )}
+        </div>
         <div id="phrases" aria-label="Quick replies">
           {items.slice(0, 4).map((text) => (
             <button
               key={text}
-              lang={locale === "od-IN" ? "or-IN" : locale}
+              lang={latin ? "hi-Latn" : locale === "od-IN" ? "or-IN" : locale}
               disabled={speaking}
               onClick={() => {
                 const el = input.current;
@@ -309,10 +371,16 @@ export default function Home() {
           <textarea
             id="reply"
             ref={input}
-            lang={locale === "od-IN" ? "or-IN" : locale}
+            lang={latin ? "hi-Latn" : locale === "od-IN" ? "or-IN" : locale}
             rows={2}
             maxLength={400}
-            placeholder="Type your reply…"
+            placeholder={
+              latin
+                ? "Kal milte hain…"
+                : locale === "hi-IN"
+                  ? "कल मिलते हैं…"
+                  : "Type your reply…"
+            }
             aria-label="Your reply"
             readOnly={speaking}
             value={reply}
@@ -358,7 +426,7 @@ export default function Home() {
         </form>
         <footer>
           {ready
-            ? "Voice tools send audio or text to Sarvam. Translate and Suggest reply send only the selected caption. Get consent before listening."
+            ? "Get consent first. Voice, note and writing tools send selected content to Sarvam."
             : "Device mode · Replies stay in this tab and use installed voices only. Live captions require the Sarvam server."}
         </footer>
       </main>

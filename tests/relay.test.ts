@@ -269,3 +269,62 @@ test("Prism checks only the draft and rejects invalid probabilities", async () =
   }
   assert.equal((await relay(request("hello"), "review", "")).status, 503);
 });
+
+test("Hinglish swaps script without translating the sentence", async () => {
+  for (const latin of [true, false]) {
+    const response = await relay(
+      request(latin ? "कल" : "Kal", { "x-script": latin ? "latin" : "native" }),
+      "script",
+      "key",
+      async (url, options) => {
+        assert.equal(url, "https://api.sarvam.ai/transliterate");
+        const data = JSON.parse(String(options.body));
+        assert.equal(data.source_language_code, latin ? "hi-IN" : "en-IN");
+        assert.equal(data.target_language_code, latin ? "en-IN" : "hi-IN");
+        return Response.json({ transliterated_text: latin ? "Kal" : "कल" });
+      },
+    );
+    assert.deepEqual(await response.json(), { value: latin ? "Kal" : "कल" });
+  }
+});
+test("Dictate sends the chosen Hindi script with the audio clip", async () => {
+  for (const script of ["native", "latin"]) {
+    const response = await relay(
+      request(wav([0.1, 0.2]), { "x-script": script }),
+      "dictate",
+      "key",
+      async (url, options) => {
+        assert.equal(url, "https://api.sarvam.ai/v2/dictate");
+        assert.ok(options.body instanceof FormData);
+        assert.equal(
+          options.body.get("mode"),
+          script === "latin" ? "translit" : "transcribe",
+        );
+        return Response.json({ text: "test" });
+      },
+    );
+    assert.equal(response.status, 200);
+  }
+});
+test("Simplify sends the original to Gemma through Token Factory", async () => {
+  const r = await relay(
+    request("कल घर आना"),
+    "simplify",
+    "key",
+    async (url, o) => {
+      assert.equal(url, "https://api.sarvam.ai/v2/chat/completions");
+      const data = JSON.parse(String(o.body));
+      assert.equal(data.model, "gemma4");
+      assert.equal(data.messages[1].content, "कल घर आना");
+      return Response.json({
+        choices: [{ message: { content: "कल घर आना" } }],
+      });
+    },
+  );
+  assert.equal(r.status, 200);
+});
+test("rejects non-image notes and unconfigured tools before sending", async () => {
+  assert.equal((await relay(request("photo"), "document", "test")).status, 400);
+  for (const op of ["document", "dictate", "script", "simplify"] as const)
+    assert.equal((await relay(request("test"), op, "")).status, 503);
+});

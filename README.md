@@ -2,7 +2,7 @@
 
 **Call Family More** · When a parent asks “Will you come home tomorrow?”, catching the question and answering it can both be hard. Awaaz Relay lets someone read the question, translate it, and respond in their own words without having to speak.
 
-[Watch the 35-second walkthrough](https://awaaz-relay-eight.vercel.app/demo.mp4) · [Try the device demo](https://awaaz-relay-eight.vercel.app/)
+[Watch the 60-second walkthrough](https://awaaz-relay-eight.vercel.app/demo.mp4) · [Try the device demo](https://awaaz-relay-eight.vercel.app/)
 
 For a family call, put the local app on a second device beside a speakerphone. Ask permission, listen through one question, then stop and review the caption. A suggested answer can accidentally make a promise. Check it, edit it and tap **Speak** when ready. Audio passes through the room, so try a quiet setting. This app cannot place or intercept calls.
 
@@ -13,6 +13,18 @@ Quick replies and sample conversations support Hindi, Bengali, Marathi, Tamil, T
 ## Try the device demo
 
 [Open Awaaz Relay](https://awaaz-relay-eight.vercel.app/) on a phone or computer. Pick a language, select a quick reply, and press **Speak** or **Show text**. Installed voices vary by device. Only local browser voices are used in this demo. If no suitable voice is installed, text still works. The sample conversation is scripted. Live microphone captions need the local server with a Sarvam key.
+
+## Hindi and Hinglish
+
+With Hindi selected, **Hinglish** starts with Roman shortcuts such as “Ek minute”. Switch to **हिन्दी** for “एक मिनट”. Both sets work in device mode, and you can type either script at any time. Changing shortcuts preserves your draft.
+
+On a configured local server, try typing “Haan, kal subah milte hain.” Choose **To हिन्दी**, review “हाँ, कल सुबह मिलते हैं।” and press **Use text** before **Speak**. **To Hinglish** converts back. **Read in Hinglish** below a Hindi caption changes the script, while **Translate** changes the language. Both use Sarvam’s [text APIs](https://docs.sarvam.ai/api-reference/text/transliterate-text). Mixed names and spellings can need correction.
+
+### More ways to join the conversation
+
+- **Dictate** appears beside an empty composer. Say a short phrase and pause. [Dictate](https://docs.sarvam.ai/api/api-guides-tutorials/dictate/overview) returns an editable draft in the selected script. The first phrase is captured for up to eight seconds. Listening and dictation are separate actions.
+- **Read note** accepts one PNG or JPEG of up to 3 MB. Select the language first. **Send to Sarvam** uploads the image to [Document AI](https://docs.sarvam.ai/api/api-guides-tutorials/document-ai/overview). Correct any errors and keep up to 400 characters. **Add to conversation** inserts the text without speaking it. Cancel stops local polling but cannot retract an upload.
+- **Simplify** offers a shorter version of a caption or note using Gemma 4 through [Token Factory](https://docs.sarvam.ai/api/token-factory/chat-completions). Compare it with the original before relying on dates or details.
 
 ## Run locally
 
@@ -56,13 +68,13 @@ Translation and drafting send the selected caption (up to 400 characters) and la
 
 ## Privacy and limitations
 
-Local development and production scripts bind to loopback. The public Vercel demo runs in device mode. Text displayed with **Show text** stays in the tab. When a Sarvam key is configured, voice features send microphone phrases to [Saaras](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) and typed speech requests to [Bulbul](https://docs.sarvam.ai/api-reference/text-to-speech/convert) through a local server. These requests can consume credits. The app does not save recordings or transcripts to disk. **Clear** removes the conversation and draft. Stopping capture cancels pending captions, including the current unfinished phrase.
+Local development and production scripts bind to loopback. The public Vercel demo runs in device mode. Text displayed with **Show text** stays in the tab. When a Sarvam key is configured, voice features send microphone phrases to [Saaras](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) and typed speech requests to [Bulbul](https://docs.sarvam.ai/api-reference/text-to-speech/convert) through a local server. These requests can consume credits. The app does not save recordings or transcripts to disk. Voice, script conversion, note processing and caption actions send the selected content to Sarvam and may use credits. Only upload content you have permission to share. **Clear** removes the conversation and draft. Stopping capture cancels pending captions, including the current unfinished phrase.
 
 Captions use 16 kHz mono WAV segments after about half a second of quiet or eight seconds of speech. Background noise can affect the pause detector. The app uses a stock voice. There is no phone connection or voice cloning in this version.
 
 ## Verification
 
-On 25 December, we tested a short tea question in each of the ten Indian languages through Bulbul, Saaras and translation to English. All returned usable responses. Odia transcription differed slightly in wording. The walkthrough uses screenshots from a local run with synthetic Hindi microphone input, actual API responses and the resulting speech. These checks do not establish accuracy for real calls or noisy rooms.
+On 25 December, we tested a short tea question in each of the ten Indian languages through Bulbul, Saaras and translation to English. All returned usable responses. Odia transcription differed slightly in wording. The narrated walkthrough uses screenshots from a local run with synthetic Hindi microphone input, actual API responses and the resulting speech. We also checked a synthetic family note, a Roman Hindi dictated draft and a simplified English caption. These checks do not establish accuracy for real calls or noisy rooms.
 
 Run `pnpm check` for formatting, strict type checking, and route handler, mocked API, microphone segmentation, WAV and G.711 μ-law tests. The 8 kHz tests cover audio formatting only. Live speech quality and phone interoperability require separate testing.
 

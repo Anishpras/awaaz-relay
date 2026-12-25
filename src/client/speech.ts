@@ -2,14 +2,15 @@ import { wav } from "../lib/audio";
 import type { Locale } from "../lib/languages";
 
 async function request(
-  path: "speak" | "listen",
+  path: "speak" | "listen" | "dictate",
   language: Locale,
   body: string | ArrayBuffer,
   signal: AbortSignal,
+  script = "native",
 ) {
   const response = await fetch("/api/" + path, {
     method: "POST",
-    headers: { "X-Language": language },
+    headers: { "X-Language": language, "X-Script": script },
     signal,
     body,
   });
@@ -68,6 +69,7 @@ export async function capture(
   signal: AbortSignal,
   onCaption: (text: string) => void,
   onError: (message: string) => void,
+  dictate?: "native" | "latin",
 ) {
   const context = new AudioContext({ sampleRate: 16000 });
   let stream: MediaStream | undefined;
@@ -99,7 +101,13 @@ export async function capture(
     queue = queue
       .then(async () => {
         if (signal.aborted) return;
-        const text = await request("listen", language, wav(data), signal);
+        const text = await request(
+          dictate ? "dictate" : "listen",
+          language,
+          wav(data),
+          signal,
+          dictate,
+        );
         if (!signal.aborted && text.trim()) onCaption(text);
         pending--;
       })

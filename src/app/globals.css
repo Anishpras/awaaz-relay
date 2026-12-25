@@ -415,3 +415,66 @@ dialog::backdrop {
   text-underline-offset: 4px;
   padding: 8px;
 }
+.input-tools,
+.scripts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.input-tools:not(:empty) {
+  margin-bottom: 8px;
+}
+.input-tools button {
+  min-height: 38px;
+  font-size: 15px;
+  padding: 6px 10px;
+}
+.scripts {
+  background: #e8e8f4;
+  border-radius: 9px;
+  gap: 0;
+  margin-right: auto;
+}
+.scripts button {
+  border: none;
+}
+.scripts button[aria-pressed="true"],
+.use-text {
+  background: var(--ink);
+  color: white;
+}
+dialog.input-panel {
+  margin: auto;
+  background: var(--paper);
+  color: var(--ink);
+  width: min(94vw, 500px);
+  height: fit-content;
+  max-height: 90dvh;
+  overflow: auto;
+  padding: 24px;
+  gap: 12px;
+  border-radius: 18px;
+}
+.input-panel::backdrop {
+  background: #17182fcc;
+}
+.input-panel h2 {
+  font-size: 30px;
+  margin: 0;
+}
+.input-panel input {
+  max-width: 100%;
+}
+.input-panel .use-text:hover {
+  background: var(--rust);
+}
+@media (max-width: 600px) {
+  .input-tools button {
+    font-size: 14px;
+    padding: 6px 8px;
+  }
+  main {
+    min-height: 710px;
+  }
+}

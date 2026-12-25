@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { languages, isLocale, type Locale } from "../lib/languages";
 
-type Action = "translate" | "suggest";
+type Action = "translate" | "suggest" | "simplify" | "script";
 interface Props {
   text: string;
   locale: Locale;
@@ -35,7 +35,11 @@ export function CaptionTools({ text, locale, canInsert, onInsert }: Props) {
         method: "POST",
         body: action === "review" ? result?.value : text,
         signal: controller.signal,
-        headers: { "X-Language": locale, "X-Target-Language": target },
+        headers: {
+          "X-Language": locale,
+          "X-Target-Language": target,
+          "X-Script": "latin",
+        },
       });
       if (!response.ok) throw Error();
       const data: unknown = await response.json();
@@ -105,6 +109,22 @@ export function CaptionTools({ text, locale, canInsert, onInsert }: Props) {
         >
           Suggest reply
         </button>
+        {locale === "hi-IN" && (
+          <button
+            type="button"
+            disabled={!!pending}
+            onClick={() => run("script")}
+          >
+            Read in Hinglish
+          </button>
+        )}
+        <button
+          type="button"
+          disabled={!!pending}
+          onClick={() => run("simplify")}
+        >
+          Simplify
+        </button>
       </div>
       <div role="status">
         {pending &&
@@ -119,14 +139,22 @@ export function CaptionTools({ text, locale, canInsert, onInsert }: Props) {
             <small>
               {result.action === "translate"
                 ? "Translation"
-                : "Suggested reply · Review before speaking"}
+                : result.action === "script"
+                  ? "Hinglish"
+                  : result.action === "simplify"
+                    ? "Plain language · Check against the original"
+                    : "Suggested reply · Review before speaking"}
             </small>
             <div
               className="caption-result"
-              lang={(result.action === "translate" ? target : locale).replace(
-                "od-IN",
-                "or-IN",
-              )}
+              lang={
+                result.action === "script"
+                  ? "hi-Latn"
+                  : (result.action === "translate" ? target : locale).replace(
+                      "od-IN",
+                      "or-IN",
+                    )
+              }
             >
               {result.value}
             </div>

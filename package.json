@@ -13,8 +13,8 @@
     "start": "next start -H localhost -p 3000",
     "typecheck": "tsc --noEmit",
     "test": "tsc -p worklet && node --import tsx --test tests/*.test.ts",
-    "format": "prettier --write src tests worklet next.config.ts",
-    "check": "prettier --check src tests worklet next.config.ts && tsc --noEmit && tsc -p worklet && node --import tsx --test tests/*.test.ts"
+    "format": "prettier --write src tests scripts worklet next.config.ts",
+    "check": "prettier --check src tests scripts worklet next.config.ts && tsc --noEmit && tsc -p worklet && node --import tsx --test tests/*.test.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",

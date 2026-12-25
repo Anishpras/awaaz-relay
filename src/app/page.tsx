@@ -44,6 +44,8 @@ export default function Home() {
   const [roman, setRoman] = useState(true);
   const latin = locale === "hi-IN" && roman;
   const items = latin ? hinglish : phrases[locale];
+  const canPractice =
+    !ready && (locale === "hi-IN" || locale === "ta-IN") && !reply;
   const empty = !reply.trim();
   function stop() {
     active.current?.abort();
@@ -147,7 +149,7 @@ export default function Home() {
     }
   }
   const status = practice
-    ? "Choose a script or play the Hindi clips. Exit to start your own conversation."
+    ? "Choose a language and play the clips. Exit to start your own conversation."
     : error ||
       (speaking
         ? "Speaking…"
@@ -220,8 +222,11 @@ export default function Home() {
         <section ref={thread} id="thread" aria-label="Conversation">
           {practice && (
             <Practice
+              initial={
+                locale === "ta-IN" ? "ta-IN" : latin ? "hi-Latn" : "hi-IN"
+              }
               onDraft={(draft, script) => {
-                setLocale(script === "en-IN" ? "en-IN" : "hi-IN");
+                setLocale(script === "hi-Latn" ? "hi-IN" : script);
                 setRoman(script === "hi-Latn");
                 setPractice(false);
                 setReply(draft);
@@ -244,7 +249,7 @@ export default function Home() {
                 disabled={mode !== "idle"}
                 onClick={() => {
                   setError("");
-                  if (!ready && locale === "hi-IN" && !reply) {
+                  if (canPractice) {
                     setPractice(true);
                     return;
                   }
@@ -259,8 +264,8 @@ export default function Home() {
                   ]);
                 }}
               >
-                {!ready && locale === "hi-IN" && !reply
-                  ? "Try the Hindi audio demo"
+                {canPractice
+                  ? "Try the Hindi + Tamil audio demo"
                   : "Try a sample conversation"}
               </button>
               <a

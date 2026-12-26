@@ -1,80 +1,109 @@
 import Link from "next/link";
-import Image from "next/image";
 import { SiteNav } from "./site-nav";
+import { Papa, Reply, Chai } from "./cutouts";
+import { Scene } from "./scene";
+import styles from "./paper.module.css";
 export default function Landing() {
   return (
-    <div className="story">
+    <div className={"story " + styles.paper}>
       <SiteNav />
-      <main className="storyMain">
-        <section className="homeHero">
-          <div>
-            <span className="eyebrow">Call Family More</span>
+      <main className={"storyMain " + styles.book}>
+        <section className={styles.chapter}>
+          <div className={styles.copy}>
+            <span className={styles.label}>01 / The call</span>
             <h1>
-              When you can’t speak, you can still <em>call home.</em>
+              It’s Papa.
+              <br />
+              He’s asking if
+              <br />
+              you’ll be <em>home.</em>
             </h1>
             <p>
-              You’re resting your voice after surgery. Papa calls to ask if
-              you’re coming home tomorrow. Type your answer and let Awaaz Relay
-              read it aloud beside your speakerphone.
+              You’re resting your voice after surgery. You know exactly what you
+              want to say. On his end, there’s just silence.
+            </p>
+            <p>
+              We built Awaaz Relay so you can type the words and Papa can hear
+              them on the call.
             </p>
             <div className="storyActions">
               <Link className="cta" href="/demo">
-                <svg
-                  width="15"
-                  height="16"
-                  viewBox="0 0 15 16"
-                  aria-hidden="true"
-                >
-                  <path fill="currentColor" d="M2 1v14l12-7z" />
-                </svg>
                 Try the demo
               </Link>
-              <Link href="/app">
-                Open app <span aria-hidden="true">→</span>
-              </Link>
+              <a href="#how">See how it works ↓</a>
             </div>
           </div>
-          <Image
-            className="storyArt"
-            src="/evening.svg"
-            alt="A phone showing a call with Papa beside a cup of chai at sunset."
-            width={580}
-            height={560}
-            priority
-          />
+          <Scene
+            clip="question"
+            caption="“Will you come home tomorrow morning?”"
+          >
+            <Papa />
+          </Scene>
         </section>
-        <section id="how" className="how">
-          <div>
-            <span className="eyebrow">How it works</span>
+        <section id="how" className={styles.chapter}>
+          <div className={styles.copy}>
+            <span className={styles.label}>02 / Your turn</span>
             <h2>
-              Two devices.
+              A pause is still
               <br />
-              <em>One conversation.</em>
+              <em>your turn.</em>
             </h2>
+            <p>
+              Put Papa on speaker. Open Awaaz Relay on a second phone or laptop
+              beside it.
+            </p>
+            <p>
+              Type your answer in Hindi, Hinglish or another supported language.
+              Read it back to yourself. Change your mind as many times as you
+              like.
+            </p>
+            <p>
+              Only when you tap <strong>Speak</strong> does your device read it
+              aloud for Papa to hear.
+            </p>
+            <Link href="/app">Write your own reply →</Link>
           </div>
-          <ol>
-            <li>
-              <strong>Take the call on speaker.</strong> Keep your regular phone
-              call going. Open Awaaz Relay on a second phone or laptop nearby.
-            </li>
-            <li>
-              <strong>Write your reply.</strong> Type in your own words or
-              choose a quick phrase. Check the words before you share them.
-            </li>
-            <li>
-              <strong>Let Papa hear it.</strong> Tap Speak to play the reply
-              through your device. If you’re together, use Show text instead.
-            </li>
-          </ol>
+          <Scene clip="answer" caption="“Yes, let’s meet tomorrow morning.”">
+            <Reply />
+          </Scene>
         </section>
-        <section className="storyEnd">
-          <h2>Hear it in Hindi or Tamil.</h2>
+        <section className={styles.chapter}>
+          <div className={styles.copy}>
+            <span className={styles.label}>03 / Tomorrow morning</span>
+            <h2>
+              Papa puts out
+              <br />
+              <em>two cups.</em>
+            </h2>
+            <p>
+              That was all he wanted to know. Whether to make chai for one, or
+              for two.
+            </p>
+            <p>
+              Some days you might say yes. Other days, “I’m not sure yet.”
+              Either way, you get to answer for yourself.
+            </p>
+            <div className="storyActions">
+              <Link className="cta" href="/app">
+                Open app ↗
+              </Link>
+              <Link href="/demo#film">Watch Chai for Two</Link>
+            </div>
+          </div>
+          <Scene caption="Sunday, 8:00 am">
+            <Chai />
+          </Scene>
+        </section>
+        <aside className={styles.note}>
+          <strong>About this story</strong>
           <p>
-            The recorded demo works without a microphone. The app uses voices
-            installed on your device. It doesn’t place or record phone calls.
+            This illustrated family conversation uses recorded Sarvam voices. In
+            the public app, typed replies use voices installed on your device.
+            Awaaz Relay doesn’t place calls. If you’re in the same room, you can
+            also show your reply in large text.
           </p>
-          <Link href="/demo">Try the conversation →</Link>
-        </section>
+          <Link href="/demo">Hear the Hindi and Tamil demo →</Link>
+        </aside>
       </main>
     </div>
   );

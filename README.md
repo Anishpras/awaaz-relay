@@ -2,6 +2,8 @@
 
 **Call Family More** · When a parent asks “Will you come home tomorrow?”, catching the question and answering it can both be hard. Awaaz Relay lets someone read the question, translate it, and respond in their own words without having to speak.
 
+[Watch a 15-second screen recording](https://awaaz-relay-eight.vercel.app/checkpoint-2.mp4) of a synthetic microphone question, live Saaras captions, Hinglish conversion and a reviewed Bulbul reply.
+
 [Watch Chai for Two · 1m 56s](https://awaaz-relay-eight.vercel.app/demo) · [See the app walkthrough · 60s](https://awaaz-relay-eight.vercel.app/walkthrough.mp4) · [Try the device demo](https://awaaz-relay-eight.vercel.app/)
 
 *Chai for Two* is an animated story about Anish finding his way home for Sunday tea. The interface is illustrated from the app. The English narration and Hindi dialogue use synthetic speech. Select English captions in the video player to follow the story with the sound off. The separate walkthrough shows the local app screens.

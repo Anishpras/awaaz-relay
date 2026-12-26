@@ -201,7 +201,7 @@ export default function Home() {
       </header>
       <main data-practice={practice} className={large ? "large" : ""}>
         <div className="toolbar">
-          <h1>In-room conversation</h1>
+          <h1>Call Family More</h1>
           <button
             id="clear"
             disabled={
@@ -225,24 +225,34 @@ export default function Home() {
               initial={
                 locale === "ta-IN" ? "ta-IN" : latin ? "hi-Latn" : "hi-IN"
               }
-              onDraft={(draft, script) => {
+              onDraft={(draft, script, prompt) => {
+                setLog([
+                  {
+                    text: prompt,
+                    mine: false,
+                    sample: true,
+                    locale: script === "hi-Latn" ? "hi-IN" : script,
+                  },
+                ]);
                 setLocale(script === "hi-Latn" ? "hi-IN" : script);
                 setRoman(script === "hi-Latn");
                 setPractice(false);
                 setReply(draft);
                 setError("");
-                input.current?.focus();
+                requestAnimationFrame(() => input.current?.focus());
               }}
             />
           )}
           {!practice && !log.length && (
             <div id="intro">
               <Conversation />
-              <h2>Stay in the family conversation</h2>
+              <h2>“Will you come home tomorrow?”</h2>
               <p>
                 {ready
                   ? "Set this beside a family speakerphone call or use it face to face. Read captions, then type a reply to speak aloud."
-                  : "Choose a phrase or type a reply. Tap Show text, then show just that reply across the table."}
+                  : canPractice
+                    ? "Can’t speak today? Try Papa’s recorded question. Type a reply and play it beside a speakerphone."
+                    : "Type your reply and play it beside a speakerphone, or show it as large text."}
               </p>
               <button
                 id="demo"
@@ -265,9 +275,17 @@ export default function Home() {
                 }}
               >
                 {canPractice
-                  ? "Try the Hindi + Tamil audio demo"
+                  ? "Try the family call · Hindi or Tamil"
                   : "Try a sample conversation"}
               </button>
+              <a
+                className="walkthrough"
+                href="/checkpoint-2.mp4"
+                target="_blank"
+                rel="noreferrer"
+              >
+                See Saaras and Bulbul · 15s
+              </a>
               <a
                 className="walkthrough"
                 href="/demo"
@@ -291,7 +309,9 @@ export default function Home() {
                     ? "You"
                     : line.note
                       ? "Family note"
-                      : "In the room"}
+                      : line.sample && log.length === 1
+                        ? "Papa"
+                        : "In the room"}
                 </small>
                 {line.text}
                 {line.mine && (
@@ -362,7 +382,7 @@ export default function Home() {
               onDraft={(text) => {
                 setReply(text);
                 setError("");
-                input.current?.focus();
+                requestAnimationFrame(() => input.current?.focus());
               }}
             />
           )}

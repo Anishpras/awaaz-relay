@@ -13,6 +13,12 @@ const answer = {
   "en-IN": "Yes, let’s meet tomorrow morning.",
 };
 
+const unsure = {
+  "hi-IN": "अभी पक्का नहीं है। थोड़ी देर में बताऊँ?",
+  "hi-Latn": "Abhi pakka nahi hai. Thodi der mein bataun?",
+  "ta-IN": "இன்னும் உறுதியாகத் தெரியவில்லை. கொஞ்சம் நேரம் கழித்து சொல்லட்டுமா?",
+  "en-IN": "I’m not sure yet. Can I let you know in a bit?",
+};
 type Script = keyof typeof question;
 const scripts = Object.keys(question) as Script[];
 
@@ -21,7 +27,7 @@ export function Practice({
   initial,
 }: {
   initial: Script;
-  onDraft: (text: string, script: Script) => void;
+  onDraft: (text: string, script: Script, prompt: string) => void;
 }) {
   const [script, setScript] = useState<Script>(initial);
   const tamil = script === "ta-IN";
@@ -81,16 +87,27 @@ export function Practice({
         />
       </div>
       {!show ? (
-        <button
-          className="try-answer"
-          type="button"
-          onClick={() => {
-            pause();
-            setShow(true);
-          }}
-        >
-          Preview a reply
-        </button>
+        <div className="practice-tabs">
+          <button
+            className="try-answer"
+            type="button"
+            onClick={() => {
+              pause();
+              setShow(true);
+            }}
+          >
+            Preview a reply · Yes
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              pause();
+              onDraft(unsure[script], script, question[script][1]);
+            }}
+          >
+            I’m not sure · Edit reply
+          </button>
+        </div>
       ) : (
         <div className="practice-line practice-answer">
           <small>Possible reply · {language}</small>
@@ -110,7 +127,7 @@ export function Practice({
             type="button"
             onClick={() => {
               pause();
-              onDraft(answer[script], script);
+              onDraft(answer[script], script, question[script][1]);
             }}
           >
             Edit this reply

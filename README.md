@@ -1,6 +1,6 @@
 # Awaaz Relay
 
-**Call Family More** · When a parent asks “Will you come home tomorrow?”, catching the question and answering it can both be hard. Awaaz Relay lets someone read the question, translate it, and respond in their own words without having to speak.
+**Call Family More** · Can’t speak today? Type an answer and play it beside a second phone on speaker. When a parent asks “Will you come home tomorrow?”, catching the question and answering it can both be hard. Awaaz Relay lets someone read the question, translate it, and respond in their own words without having to speak.
 
 [Watch a 15-second screen recording](https://awaaz-relay-eight.vercel.app/checkpoint-2.mp4) of a synthetic microphone question, live Saaras captions, Hinglish conversion and a reviewed Bulbul reply.
 
@@ -16,7 +16,7 @@ Quick replies and sample conversations support Hindi, Bengali, Marathi, Tamil, T
 
 ## Try the device demo
 
-With Hindi or Tamil selected and the composer empty, press **Try the Hindi + Tamil audio demo**. Play Papa’s question, switch among Hindi, Hinglish, English and Tamil, then choose **Preview a reply**. Play the recorded answer or select **Edit this reply** to change it and use **Show text**. The sample pairs previously generated Bulbul audio with fixed captions and translations. It needs no key, live microphone or installed voice. Edited text never plays through the sample recording.
+With Hindi or Tamil selected and the composer empty, press **Try the family call · Hindi or Tamil**. Play Papa’s question, switch among Hindi, Hinglish, English and Tamil, then choose **Preview a reply · Yes**. If you can’t promise a visit, choose **I’m not sure · Edit reply** instead. Papa’s question stays in view while you edit your answer. Nothing is spoken automatically. Play the recorded answer or select **Edit this reply** to change it and use **Show text**. The sample pairs previously generated Bulbul audio with fixed captions and translations. It needs no key, live microphone or installed voice. Edited text never plays through the sample recording.
 
 **Tamil audio** switches both clips to pre-generated [Sarvam Content Studio dubs](https://docs.sarvam.ai/creative/api/dubbing/overview) with reviewed Tamil captions. English and Hinglish keep the original Hindi audio. Dubbing runs only when the maintainer prepares sample assets. The browser never submits user audio to this service.
 

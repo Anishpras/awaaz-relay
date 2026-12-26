@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "Awaaz Relay · In-room conversation",
+  title: "Awaaz Relay · Call Family More",
   description:
-    "Speak a typed reply or show it in large text in ten Indian languages and English.",
+    "Type a reply and play it beside a family speakerphone call. Try a recorded Hindi or Tamil exchange without a microphone.",
 };
 export default function Layout({ children }: { children: ReactNode }) {
   return (

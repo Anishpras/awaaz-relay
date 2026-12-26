@@ -1,10 +1,12 @@
 # Awaaz Relay
 
-**Call Family More** · Can’t speak today? Type an answer and play it beside a second phone on speaker. When a parent asks “Will you come home tomorrow?”, catching the question and answering it can both be hard. Awaaz Relay lets someone read the question, translate it, and respond in their own words without having to speak.
+**Call Family More** · You’re resting your voice after surgery and Papa calls. With his call on speaker, type a reply on a second device and play it aloud. If you’re together, show just that reply in large text.
+
+[Start here](https://awaaz-relay-eight.vercel.app/) · [Hear the Hindi and Tamil demo](https://awaaz-relay-eight.vercel.app/demo) · [Open the app](https://awaaz-relay-eight.vercel.app/app)
 
 [Watch a 15-second screen recording](https://awaaz-relay-eight.vercel.app/checkpoint-2.mp4) of a synthetic microphone question, live Saaras captions, Hinglish conversion and a reviewed Bulbul reply.
 
-[Watch Chai for Two · 1m 56s](https://awaaz-relay-eight.vercel.app/demo) · [See the app walkthrough · 60s](https://awaaz-relay-eight.vercel.app/walkthrough.mp4) · [Try the device demo](https://awaaz-relay-eight.vercel.app/)
+[Watch Chai for Two · 1m 56s](https://awaaz-relay-eight.vercel.app/demo#film) · [See the app walkthrough · 60s](https://awaaz-relay-eight.vercel.app/walkthrough.mp4) · [Try the device demo](https://awaaz-relay-eight.vercel.app/app)
 
 *Chai for Two* is an animated story about Anish finding his way home for Sunday tea. The interface is illustrated from the app. The English narration and Hindi dialogue use synthetic speech. Select English captions in the video player to follow the story with the sound off. The separate walkthrough shows the local app screens.
 
@@ -24,7 +26,7 @@ To regenerate just one sample with a local dev key and available credits, run `n
 
 
 
-[Open Awaaz Relay](https://awaaz-relay-eight.vercel.app/) on a phone or computer. Pick a language, select a quick reply, and press **Speak** or **Show text**. Installed voices vary by device. Only local browser voices are used in this demo. If no suitable voice is installed, text still works. The sample conversation is scripted. Live microphone captions need the local server with a Sarvam key.
+[Open Awaaz Relay](https://awaaz-relay-eight.vercel.app/app) on a phone or computer. Pick a language, select a quick reply, and press **Speak** or **Show text**. Installed voices vary by device. Only local browser voices are used in this demo. If no suitable voice is installed, text still works. The sample conversation is scripted. Live microphone captions need the local server with a Sarvam key.
 
 ## Hindi and Hinglish
 
@@ -47,7 +49,7 @@ pnpm install
 pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Try the sample conversation, pick a quick phrase and press **Show text**. Use **Aa** for larger captions.
+Open [http://localhost:3000](http://localhost:3000) and select **Open app**. Try the sample conversation, pick a quick phrase and press **Show text**. Use **Aa** for larger captions.
 
 ### Package manager commands
 

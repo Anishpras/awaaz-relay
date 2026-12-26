@@ -1,511 +1,81 @@
-"use client";
-import { useState, useEffect, useRef } from "react";
-import { Practice } from "../client/practice";
-import { CaptionTools } from "../client/caption-tools";
-import { Wave, Conversation, Microphone } from "../client/icons";
-import { speak, capture } from "../client/speech";
-import { deviceVoice } from "../lib/audio";
-import { InputTools } from "../client/input-tools";
-import {
-  hinglish,
-  languages,
-  phrases,
-  isLocale,
-  type Locale,
-} from "../lib/languages";
-
-type Line = {
-  text: string;
-  mine: boolean;
-  locale: Locale;
-  sample?: boolean;
-  note?: boolean;
-};
-export default function Home() {
-  const [practice, setPractice] = useState(false);
-  const [locale, setLocale] = useState<Locale>("hi-IN");
-  const card = useRef<HTMLDialogElement>(null);
-  const [selected, setSelected] = useState<Line | null>(null);
-  const [flipped, setFlipped] = useState(false);
-  const [large, setLarge] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
-  const [log, setLog] = useState<Line[]>([]);
-  const [reply, setReply] = useState("");
-  const [error, setError] = useState("");
-  const [mode, setMode] = useState<"idle" | "listening" | "speaking">("idle");
-  const active = useRef<AbortController | null>(null);
-  const input = useRef<HTMLTextAreaElement>(null);
-  const thread = useRef<HTMLElement>(null);
-  const voice = deviceVoice(voices, locale);
-  const speaking = mode === "speaking",
-    listening = mode === "listening";
-  const sample = !!log[0]?.sample;
-  const [roman, setRoman] = useState(true);
-  const latin = locale === "hi-IN" && roman;
-  const items = latin ? hinglish : phrases[locale];
-  const canPractice =
-    !ready && (locale === "hi-IN" || locale === "ta-IN") && !reply;
-  const empty = !reply.trim();
-  function stop() {
-    active.current?.abort();
-    active.current = null;
-    setMode("idle");
-  }
-  useEffect(() => {
-    const synth = window.speechSynthesis;
-    const refresh = () => setVoices(synth?.getVoices() ?? []);
-    refresh();
-    synth?.addEventListener("voiceschanged", refresh);
-    const abort = new AbortController();
-    if (["localhost", "127.0.0.1"].includes(location.hostname)) {
-      fetch("/api/status", { signal: abort.signal })
-        .then((r) => r.json())
-        .then((result) => setReady(result?.ready === true))
-        .catch(() => {});
-    }
-    const hide = () => {
-      if (document.hidden) stop();
-    };
-    document.addEventListener("visibilitychange", hide);
-    window.addEventListener("pagehide", stop);
-    return () => {
-      abort.abort();
-      active.current?.abort();
-      synth?.removeEventListener("voiceschanged", refresh);
-      document.removeEventListener("visibilitychange", hide);
-      window.removeEventListener("pagehide", stop);
-    };
-  }, []);
-  useEffect(() => {
-    if (thread.current)
-      thread.current.scrollTop = practice ? 0 : thread.current.scrollHeight;
-  }, [log, large, practice]);
-  function append(text: string, mine: boolean, note = false) {
-    setPractice(false);
-    setLog((previous) => [
-      ...(previous[0]?.sample ? [] : previous),
-      { text, mine, locale, note },
-    ]);
-  }
-  function show() {
-    if (empty || speaking) return;
-    setError("");
-    append(reply.trim(), true);
-    setReply("");
-    input.current?.focus();
-  }
-  async function listen() {
-    if (listening) return stop();
-    if (!ready || speaking) return;
-    const controller = new AbortController();
-    active.current = controller;
-    if (sample) setLog([]);
-    setError("");
-    setMode("listening");
-    const fail = (message: string) => {
-      if (controller.signal.aborted) return;
-      stop();
-      setError(message);
-    };
-    try {
-      await capture(
-        locale,
-        controller.signal,
-        (text) => append(text, false),
-        fail,
-      );
-    } catch {
-      fail("Microphone unavailable. Check permissions or use Show text.");
-    }
-  }
-  async function play() {
-    if (speaking || empty || (!ready && !voice)) return;
-    stop();
-    const controller = new AbortController();
-    active.current = controller;
-    setMode("speaking");
-    setError("");
-    try {
-      await speak(
-        reply.trim(),
-        locale,
-        ready ? undefined : voice,
-        AbortSignal.any([controller.signal, AbortSignal.timeout(90000)]),
-      );
-      if (!controller.signal.aborted) {
-        append(reply.trim(), true);
-        setReply("");
-      }
-    } catch {
-      if (!controller.signal.aborted)
-        setError("Voice unavailable. Try Show text.");
-    } finally {
-      if (active.current === controller) {
-        active.current = null;
-        setMode("idle");
-        input.current?.focus();
-      }
-    }
-  }
-  const status = practice
-    ? "Choose a language and play the clips. Exit to start your own conversation."
-    : error ||
-      (speaking
-        ? "Speaking…"
-        : listening
-          ? "Listening…"
-          : sample
-            ? "Sample conversation"
-            : ready
-              ? "Sarvam · Microphone off"
-              : voice
-                ? "Device voice · " + voice.name
-                : "No local voice for this language · Use Show text");
+import Link from "next/link";
+import Image from "next/image";
+import { SiteNav } from "./site-nav";
+export default function Landing() {
   return (
-    <>
-      <header>
-        <div className="brand">
-          <Wave />
-          Awaaz Relay
-        </div>
-        <button
-          id="size"
-          aria-label="Larger captions"
-          aria-pressed={large}
-          onClick={() => setLarge(!large)}
-        >
-          Aa
-        </button>
-        <select
-          id="lang"
-          aria-label="Conversation language"
-          value={locale}
-          disabled={mode !== "idle"}
-          onChange={(e) => {
-            const code = e.target.value;
-            if (isLocale(code)) {
-              setPractice(false);
-              setLocale(code);
-              setError("");
-              if (sample) setLog([]);
-            }
-          }}
-        >
-          {Object.entries(languages).map(([code, label]) => (
-            <option key={code} value={code}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </header>
-      <main data-practice={practice} className={large ? "large" : ""}>
-        <div className="toolbar">
-          <h1>Call Family More</h1>
-          <button
-            id="clear"
-            disabled={
-              speaking ||
-              (!practice && !log.length && !reply && !listening && !error)
-            }
-            onClick={() => {
-              stop();
-              setPractice(false);
-              setReply("");
-              setLog([]);
-              setError("");
-            }}
-          >
-            {practice ? "Exit demo" : "Clear"}
-          </button>
-        </div>
-        <section ref={thread} id="thread" aria-label="Conversation">
-          {practice && (
-            <Practice
-              initial={
-                locale === "ta-IN" ? "ta-IN" : latin ? "hi-Latn" : "hi-IN"
-              }
-              onDraft={(draft, script, prompt) => {
-                setLog([
-                  {
-                    text: prompt,
-                    mine: false,
-                    sample: true,
-                    locale: script === "hi-Latn" ? "hi-IN" : script,
-                  },
-                ]);
-                setLocale(script === "hi-Latn" ? "hi-IN" : script);
-                setRoman(script === "hi-Latn");
-                setPractice(false);
-                setReply(draft);
-                setError("");
-                requestAnimationFrame(() => input.current?.focus());
-              }}
-            />
-          )}
-          {!practice && !log.length && (
-            <div id="intro">
-              <Conversation />
-              <h2>“Will you come home tomorrow?”</h2>
-              <p>
-                {ready
-                  ? "Set this beside a family speakerphone call or use it face to face. Read captions, then type a reply to speak aloud."
-                  : canPractice
-                    ? "Can’t speak today? Try Papa’s recorded question. Type a reply and play it beside a speakerphone."
-                    : "Type your reply and play it beside a speakerphone, or show it as large text."}
-              </p>
-              <button
-                id="demo"
-                disabled={mode !== "idle"}
-                onClick={() => {
-                  setError("");
-                  if (canPractice) {
-                    setPractice(true);
-                    return;
-                  }
-                  setLog([
-                    {
-                      text: phrases[locale][4],
-                      mine: false,
-                      sample: true,
-                      locale,
-                    },
-                    { text: items[5], mine: true, sample: true, locale },
-                  ]);
-                }}
-              >
-                {canPractice
-                  ? "Try the family call · Hindi or Tamil"
-                  : "Try a sample conversation"}
-              </button>
-              <a
-                className="walkthrough"
-                href="/checkpoint-2.mp4"
-                target="_blank"
-                rel="noreferrer"
-              >
-                See Saaras and Bulbul · 15s
-              </a>
-              <a
-                className="walkthrough"
-                href="/demo"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Watch Chai for Two · 1:56
-              </a>
+    <div className="story">
+      <SiteNav />
+      <main className="storyMain">
+        <section className="homeHero">
+          <div>
+            <span className="eyebrow">Call Family More</span>
+            <h1>
+              When you can’t speak, you can still <em>call home.</em>
+            </h1>
+            <p>
+              You’re resting your voice after surgery. Papa calls to ask if
+              you’re coming home tomorrow. Type your answer and let Awaaz Relay
+              read it aloud beside your speakerphone.
+            </p>
+            <div className="storyActions">
+              <Link className="cta" href="/demo">
+                <svg
+                  width="15"
+                  height="16"
+                  viewBox="0 0 15 16"
+                  aria-hidden="true"
+                >
+                  <path fill="currentColor" d="M2 1v14l12-7z" />
+                </svg>
+                Try the demo
+              </Link>
+              <Link href="/app">
+                Open app <span aria-hidden="true">→</span>
+              </Link>
             </div>
-          )}
-          <div id="log" role="log" aria-live="polite">
-            {log.map((line, index) => (
-              <article
-                key={index}
-                lang={line.locale === "od-IN" ? "or-IN" : line.locale}
-                className={line.mine ? "mine" : ""}
-              >
-                <small lang="en">
-                  {line.sample ? "Sample · " : ""}
-                  {line.mine
-                    ? "You"
-                    : line.note
-                      ? "Family note"
-                      : line.sample && log.length === 1
-                        ? "Papa"
-                        : "In the room"}
-                </small>
-                {line.text}
-                {line.mine && (
-                  <button
-                    type="button"
-                    className="card-open"
-                    lang="en"
-                    onClick={() => {
-                      stop();
-                      setSelected(line);
-                      setFlipped(false);
-                      card.current?.showModal();
-                    }}
-                  >
-                    Show just this reply
-                  </button>
-                )}
-                {ready && !line.mine && line.text.length <= 400 && (
-                  <CaptionTools
-                    key={line.locale + line.text}
-                    locale={line.locale}
-                    text={line.text}
-                    canInsert={!reply && !speaking && line.locale === locale}
-                    onInsert={(draft) => {
-                      setReply(draft);
-                      setError("");
-                      input.current?.focus();
-                    }}
-                  />
-                )}
-              </article>
-            ))}
           </div>
-        </section>
-        <div id="status" role="status">
-          {status}
-        </div>
-        <div className="input-tools">
-          {locale === "hi-IN" && (
-            <div
-              className="scripts"
-              role="group"
-              aria-label="Quick reply script"
-            >
-              <button
-                type="button"
-                aria-pressed={latin}
-                onClick={() => setRoman(true)}
-              >
-                Hinglish
-              </button>
-              <button
-                type="button"
-                aria-pressed={!latin}
-                onClick={() => setRoman(false)}
-              >
-                हिन्दी
-              </button>
-            </div>
-          )}
-          {ready && (
-            <InputTools
-              locale={locale}
-              latin={latin}
-              reply={reply}
-              disabled={mode !== "idle"}
-              onNote={(text) => append(text, false, true)}
-              onDraft={(text) => {
-                setReply(text);
-                setError("");
-                requestAnimationFrame(() => input.current?.focus());
-              }}
-            />
-          )}
-        </div>
-        <div id="phrases" aria-label="Quick replies">
-          {items.slice(0, 4).map((text) => (
-            <button
-              key={text}
-              lang={latin ? "hi-Latn" : locale === "od-IN" ? "or-IN" : locale}
-              disabled={speaking}
-              onClick={() => {
-                const el = input.current;
-                if (!el) return;
-                const pos = el.selectionStart;
-                const next =
-                  reply.slice(0, pos) + text + reply.slice(el.selectionEnd);
-                if (next.length > 400)
-                  return setError("Replies can contain up to 400 characters.");
-                setError("");
-                setPractice(false);
-                setReply(next);
-                el.focus();
-                requestAnimationFrame(() =>
-                  el.setSelectionRange(pos + text.length, pos + text.length),
-                );
-              }}
-            >
-              {text}
-            </button>
-          ))}
-        </div>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            void play();
-          }}
-        >
-          <textarea
-            id="reply"
-            ref={input}
-            lang={latin ? "hi-Latn" : locale === "od-IN" ? "or-IN" : locale}
-            rows={2}
-            maxLength={400}
-            placeholder={
-              latin
-                ? "Kal milte hain…"
-                : locale === "hi-IN"
-                  ? "कल मिलते हैं…"
-                  : "Type your reply…"
-            }
-            aria-label="Your reply"
-            readOnly={speaking}
-            value={reply}
-            onChange={(event) => {
-              setPractice(false);
-              setReply(event.target.value);
-              setError("");
-            }}
+          <Image
+            className="storyArt"
+            src="/evening.svg"
+            alt="A phone showing a call with Papa beside a cup of chai at sunset."
+            width={580}
+            height={560}
+            priority
           />
-          <div className="actions">
-            <button
-              id="listen"
-              type="button"
-              hidden={!ready}
-              disabled={speaking}
-              aria-pressed={listening}
-              onClick={listen}
-            >
-              <Microphone />
-              {listening ? "Stop" : "Listen"}
-            </button>
-            <button
-              id="show"
-              type="button"
-              disabled={speaking || empty}
-              onClick={show}
-            >
-              Show text
-            </button>
-            {speaking ? (
-              <button type="button" id="speak" onClick={stop}>
-                Stop
-              </button>
-            ) : (
-              <button
-                id="speak"
-                type="submit"
-                disabled={empty || (!ready && !voice)}
-              >
-                Speak
-              </button>
-            )}
+        </section>
+        <section id="how" className="how">
+          <div>
+            <span className="eyebrow">How it works</span>
+            <h2>
+              Two devices.
+              <br />
+              <em>One conversation.</em>
+            </h2>
           </div>
-        </form>
-        <footer>
-          {ready
-            ? "Get consent first. Voice, note and writing tools send selected content to Sarvam."
-            : "Device mode · Replies stay in this tab and use installed voices only. Live captions require the Sarvam server."}
-        </footer>
+          <ol>
+            <li>
+              <strong>Take the call on speaker.</strong> Keep your regular phone
+              call going. Open Awaaz Relay on a second phone or laptop nearby.
+            </li>
+            <li>
+              <strong>Write your reply.</strong> Type in your own words or
+              choose a quick phrase. Check the words before you share them.
+            </li>
+            <li>
+              <strong>Let Papa hear it.</strong> Tap Speak to play the reply
+              through your device. If you’re together, use Show text instead.
+            </li>
+          </ol>
+        </section>
+        <section className="storyEnd">
+          <h2>Hear it in Hindi or Tamil.</h2>
+          <p>
+            The recorded demo works without a microphone. The app uses voices
+            installed on your device. It doesn’t place or record phone calls.
+          </p>
+          <Link href="/demo">Try the conversation →</Link>
+        </section>
       </main>
-      <dialog
-        ref={card}
-        aria-label="Single reply"
-        onClose={() => setSelected(null)}
-      >
-        <div className="card-controls">
-          <button
-            type="button"
-            aria-pressed={flipped}
-            onClick={() => setFlipped(!flipped)}
-          >
-            Rotate 180°
-          </button>
-          <button type="button" onClick={() => card.current?.close()}>
-            Back to chat
-          </button>
-        </div>
-        <div className="card-body" data-flipped={flipped}>
-          <div lang={selected?.locale === "od-IN" ? "or-IN" : selected?.locale}>
-            {selected?.text}
-          </div>
-        </div>
-      </dialog>
-    </>
+    </div>
   );
 }

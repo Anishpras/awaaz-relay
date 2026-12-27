@@ -24,6 +24,7 @@ type Line = {
 export default function Home() {
   const [practice, setPractice] = useState(false);
   const [locale, setLocale] = useState<Locale>("hi-IN");
+  const help = useRef<HTMLDialogElement>(null);
   const card = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState<Line | null>(null);
   const [flipped, setFlipped] = useState(false);
@@ -90,12 +91,18 @@ export default function Home() {
       { text, mine, locale, note },
     ]);
   }
+  function displayReply(line: Line) {
+    stop();
+    setSelected(line);
+    setFlipped(false);
+    card.current?.showModal();
+  }
   function show() {
     if (empty || speaking) return;
     setError("");
+    displayReply({ text: reply.trim(), mine: true, locale });
     append(reply.trim(), true);
     setReply("");
-    input.current?.focus();
   }
   async function listen() {
     if (listening) return stop();
@@ -203,7 +210,14 @@ export default function Home() {
       </header>
       <main data-practice={practice} className={large ? "large" : ""}>
         <div className="toolbar">
-          <h1>Call Family More</h1>
+          <h1>Conversation</h1>
+          <button
+            type="button"
+            className="help-open"
+            onClick={() => help.current?.showModal()}
+          >
+            How to use
+          </button>
           <button
             id="clear"
             disabled={
@@ -248,54 +262,48 @@ export default function Home() {
           {!practice && !log.length && (
             <div id="intro">
               <Conversation />
-              <h2>“Will you come home tomorrow?”</h2>
+              <h2>
+                {listening
+                  ? "Listening…"
+                  : reply
+                    ? "Ready to reply?"
+                    : "“Will you come home tomorrow?”"}
+              </h2>
               <p>
-                {ready
-                  ? "Set this beside a family speakerphone call or use it face to face. Read captions, then type a reply to speak aloud."
-                  : canPractice
-                    ? "Can’t speak today? Try Papa’s recorded question. Type a reply and play it beside a speakerphone."
-                    : "Type your reply and play it beside a speakerphone, or show it as large text."}
+                {listening
+                  ? "Pause after each question. Tap Stop when you’re done."
+                  : reply
+                    ? "Speak reads this aloud. Show text fills the screen with just your reply."
+                    : ready
+                      ? "Put the call on speaker. Tap Listen for captions, or type a reply below and tap Speak."
+                      : "Type a reply to play it aloud or show it in large text."}
               </p>
-              <button
-                id="demo"
-                disabled={mode !== "idle"}
-                onClick={() => {
-                  setError("");
-                  if (canPractice) {
-                    setPractice(true);
-                    return;
-                  }
-                  setLog([
-                    {
-                      text: phrases[locale][4],
-                      mine: false,
-                      sample: true,
-                      locale,
-                    },
-                    { text: items[5], mine: true, sample: true, locale },
-                  ]);
-                }}
-              >
-                {canPractice
-                  ? "Try the family call · Hindi or Tamil"
-                  : "Try a sample conversation"}
-              </button>
-              <a
-                className="walkthrough"
-                href="/checkpoint-2.mp4"
-                target="_blank"
-                rel="noreferrer"
-              >
-                See Saaras and Bulbul · 15s
-              </a>
-              <a
-                className="walkthrough"
-                href="/demo#film"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Watch Chai for Two · 1:56
-              </a>
+              {!reply && !listening && (
+                <button
+                  id="demo"
+                  disabled={mode !== "idle"}
+                  onClick={() => {
+                    setError("");
+                    if (canPractice) {
+                      setPractice(true);
+                      return;
+                    }
+                    setLog([
+                      {
+                        text: phrases[locale][4],
+                        mine: false,
+                        sample: true,
+                        locale,
+                      },
+                      { text: items[5], mine: true, sample: true, locale },
+                    ]);
+                  }}
+                >
+                  {canPractice
+                    ? "Try a recorded conversation"
+                    : "Try a sample conversation"}
+                </button>
+              )}
             </div>
           )}
           <div id="log" role="log" aria-live="polite">
@@ -321,12 +329,7 @@ export default function Home() {
                     type="button"
                     className="card-open"
                     lang="en"
-                    onClick={() => {
-                      stop();
-                      setSelected(line);
-                      setFlipped(false);
-                      card.current?.showModal();
-                    }}
+                    onClick={() => displayReply(line)}
                   >
                     Show just this reply
                   </button>
@@ -348,11 +351,11 @@ export default function Home() {
             ))}
           </div>
         </section>
-        <div id="status" role="status">
-          {status}
-        </div>
-        <div className="input-tools">
-          {available && (
+        <div className="voice-row">
+          <div id="status" role="status">
+            {status}
+          </div>
+          {available && !practice && (
             <button
               type="button"
               disabled={mode !== "idle"}
@@ -364,7 +367,9 @@ export default function Home() {
               {ready ? "Use device voice" : "Use Sarvam"}
             </button>
           )}
-          {locale === "hi-IN" && (
+        </div>
+        <div className="input-tools">
+          {locale === "hi-IN" && empty && (
             <div
               className="scripts"
               role="group"
@@ -442,7 +447,7 @@ export default function Home() {
             maxLength={400}
             placeholder={
               latin
-                ? "Kal milte hain…"
+                ? "Type in Hinglish · Kal milte hain…"
                 : locale === "hi-IN"
                   ? "कल मिलते हैं…"
                   : "Type your reply…"
@@ -493,10 +498,50 @@ export default function Home() {
         </form>
         <footer>
           {ready
-            ? "Sarvam live · Ask permission before listening. Speech, notes and writing tools send selected content to Sarvam."
+            ? "Ask before listening. Voice, photo and writing tools send content to Sarvam."
             : "Device mode · Speak uses installed voices. Show text stays in this tab."}
         </footer>
       </main>
+      <dialog
+        className="input-panel guide"
+        ref={help}
+        aria-label="How to use Awaaz Relay"
+      >
+        <h2>How to use Awaaz Relay</h2>
+        <p>
+          <strong>Hear the other person.</strong> Put the call on speaker on a
+          second device. With permission, tap Listen for captions. Tap Stop when
+          they finish.
+        </p>
+        <p>
+          <strong>Write your answer.</strong> Pick a phrase or type one. With
+          Hindi selected, type “Kal milte hain” and tap Convert to Hindi to
+          review the spelling. Dictate lets you speak a draft instead.
+        </p>
+        <p>
+          <strong>Share one reply.</strong> Speak reads it aloud. Show text
+          displays only your words. Rotate the screen for someone across the
+          table.
+        </p>
+        <p>
+          <strong>Voice options.</strong> Sarvam live sends selected content for
+          processing. Device voice uses installed voices and turns off online
+          tools.
+        </p>
+        <a href="/checkpoint-2.mp4" target="_blank" rel="noreferrer">
+          See a working example · 15s
+        </a>
+        <a href="/demo#film" target="_blank" rel="noreferrer">
+          Watch Chai for Two · 1:56
+        </a>
+        <button
+          className="use-text"
+          type="button"
+          onClick={() => help.current?.close()}
+        >
+          Back to conversation
+        </button>
+      </dialog>
       <dialog
         ref={card}
         aria-label="Single reply"

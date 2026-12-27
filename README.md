@@ -12,13 +12,13 @@
 
 For a family call, put the app on a second device beside a speakerphone. Ask permission, listen through one question, then stop and review the caption. A suggested answer can accidentally make a promise. Check it, edit it and tap **Speak** when ready. Audio passes through the room, so try a quiet setting. This app cannot place or intercept calls.
 
-In person, tap **Show text** and **Show just this reply** to fill the screen without showing earlier messages. **Rotate 180°** lets a person across the table read it without taking the phone. Return with **Back to chat** or Escape.
+In person, tap **Show text** to fill the screen without showing earlier messages. **Rotate 180°** lets a person across the table read it without taking the phone. Return with **Back to chat** or Escape.
 
 Quick replies and sample conversations support Hindi, Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam, Punjabi, Odia and English.
 
 ## Try the device demo
 
-With Hindi or Tamil selected and the composer empty, press **Try the family call · Hindi or Tamil**. Play Papa’s question, switch among Hindi, Hinglish, English and Tamil, then choose **Preview a reply · Yes**. If you can’t promise a visit, choose **I’m not sure · Edit reply** instead. Papa’s question stays in view while you edit your answer. Nothing is spoken automatically. Play the recorded answer or select **Edit this reply** to change it and use **Show text**. The sample pairs previously generated Bulbul audio with fixed captions and translations. It needs no key, live microphone or installed voice. Edited text never plays through the sample recording.
+With Hindi or Tamil selected and the composer empty, press **Try a recorded conversation**. Play Papa’s question, switch among Hindi, Hinglish, English and Tamil, then choose **Preview a reply · Yes**. If you can’t promise a visit, choose **I’m not sure · Edit reply** instead. Papa’s question stays in view while you edit your answer. Nothing is spoken automatically. Play the recorded answer or select **Edit this reply** to change it and use **Show text**. The sample pairs previously generated Bulbul audio with fixed captions and translations. It needs no key, live microphone or installed voice. Edited text never plays through the sample recording.
 
 **Tamil audio** switches both clips to pre-generated [Sarvam Content Studio dubs](https://docs.sarvam.ai/creative/api/dubbing/overview) with reviewed Tamil captions. English and Hinglish keep the original Hindi audio. Dubbing runs only when the maintainer prepares sample assets. The browser never submits user audio to this service.
 
@@ -32,12 +32,12 @@ To regenerate just one sample with a local dev key and available credits, run `n
 
 With Hindi selected, **Hinglish** starts with Roman shortcuts such as “Ek minute”. Switch to **हिन्दी** for “एक मिनट”. Both sets work in device mode, and you can type either script at any time. Changing shortcuts preserves your draft.
 
-In Sarvam live mode, try typing “Haan, kal subah milte hain.” Choose **To हिन्दी**, review “हाँ, कल सुबह मिलते हैं।” and press **Use text** before **Speak**. **To Hinglish** converts back. **Read in Hinglish** below a Hindi caption changes the script, while **Translate** changes the language. Both use Sarvam’s [text APIs](https://docs.sarvam.ai/api-reference/text/transliterate-text). Mixed names and spellings can need correction.
+In Sarvam live mode, try typing “Haan, kal subah milte hain.” Choose **Convert to Hindi**, review “हाँ, कल सुबह मिलते हैं।” and press **Use text** before **Speak**. **Convert to Hinglish** converts back. **Read in Hinglish** below a Hindi caption changes the script, while **Translate** changes the language. Both use Sarvam’s [text APIs](https://docs.sarvam.ai/api-reference/text/transliterate-text). Mixed names and spellings can need correction.
 
 ### More ways to join the conversation
 
 - **Dictate** appears beside an empty composer. Say a short phrase and pause. [Dictate](https://docs.sarvam.ai/api/api-guides-tutorials/dictate/overview) returns an editable draft in the selected script. The first phrase is captured for up to eight seconds. Listening and dictation are separate actions.
-- **Read note** accepts one PNG or JPEG of up to 3 MB. Select the language first. **Send to Sarvam** uploads the image to [Document AI](https://docs.sarvam.ai/api/api-guides-tutorials/document-ai/overview). Correct any errors and keep up to 400 characters. **Add to conversation** inserts the text without speaking it. Cancel stops local polling but cannot retract an upload.
+- **Scan note** accepts one PNG or JPEG of up to 3 MB. Select the language first. **Send to Sarvam** uploads the image to [Document AI](https://docs.sarvam.ai/api/api-guides-tutorials/document-ai/overview). Correct any errors and keep up to 400 characters. **Add to conversation** inserts the text without speaking it. Cancel stops local polling but cannot retract an upload.
 - **Simplify** offers a shorter version of a caption or note using Gemma 4 through [Token Factory](https://docs.sarvam.ai/api/token-factory/chat-completions). Compare it with the original before relying on dates or details.
 
 ## Run locally
@@ -82,7 +82,7 @@ This is a public demo. Same-origin checks are not authentication. A per-instance
 
 ### Caption tools
 
-With a server key configured, try the Hindi sample conversation or use a live caption. Select a second language and click **Translate** to see [Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) alongside the original. Click **Suggest reply** to request a short [Sarvam 105B Conversations](https://docs.sarvam.ai/api/token-factory/chat-completions) draft in the caption language. Review it, then select **Use draft** to edit it before choosing **Show text** or **Speak**. Use the same conversation language as the caption and an empty composer to insert a draft.
+With a server key configured, try the Hindi sample conversation or use a live caption. Select a second language and click **Translate** to see [Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) alongside the original. Click **Suggest reply** to request a short [Sarvam 105B Conversations](https://docs.sarvam.ai/api/token-factory/chat-completions) draft in the caption language. Review it, then select **Edit draft** to edit it before choosing **Show text** or **Speak**. Use the same conversation language as the caption and an empty composer to insert a draft.
 
 Translation and drafting send the selected caption (up to 400 characters) and language settings to Sarvam. **Check for commitments** optionally sends just the suggested draft to [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/decisions-api). A score of 0.5 or higher flags possible consent or promises. This heuristic can miss commitments and does not cover later edits. Suggestions can be wrong and are never spoken automatically. Requests may use API credits. Use device voice to disable these tools.
 

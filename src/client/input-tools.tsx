@@ -125,9 +125,10 @@ export function InputTools({
         <button
           disabled={disabled}
           type="button"
+          className="convert-script"
           onClick={() => start("script")}
         >
-          {toLatin ? "To Hinglish" : "To हिन्दी"}
+          {toLatin ? "Convert to Hinglish" : "Convert to Hindi"}
         </button>
       )}
       {!reply && (
@@ -144,7 +145,7 @@ export function InputTools({
         disabled={disabled}
         onClick={() => start("document")}
       >
-        Read note
+        Scan note
       </button>
       <dialog
         className="input-panel"
@@ -157,7 +158,9 @@ export function InputTools({
             ? "Read a family note"
             : tool === "dictate"
               ? "Dictate a reply"
-              : "Check the spelling"}
+              : toLatin
+                ? "Review Hinglish"
+                : "Review Hindi"}
         </h2>
         {isNote && !editing && !pending && (
           <>

@@ -836,3 +836,139 @@ a.brand {
     font-size: 15px;
   }
 }
+
+/* Keep conversation controls together and leave the transcript room to grow. */
+.toolbar .help-open,
+.voice-row button {
+  border: 0;
+  color: var(--rust);
+  font-size: 14px;
+  min-height: 40px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 4px;
+}
+.toolbar .help-open {
+  margin-left: auto;
+}
+.voice-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-top: 1px solid var(--rule);
+}
+.voice-row button {
+  flex-shrink: 0;
+}
+.input-tools .convert-script {
+  background: var(--ink);
+  color: white;
+  margin-right: auto;
+}
+.guide a {
+  color: var(--rust);
+  text-underline-offset: 3px;
+}
+.guide p {
+  font-size: 16px;
+  margin: 0;
+}
+#intro p {
+  max-width: 42ch;
+}
+#demo {
+  background: var(--ink);
+  color: white;
+  text-decoration: none;
+  margin: 6px auto;
+}
+#demo:hover:not(:disabled),
+.input-tools .convert-script:hover:not(:disabled) {
+  background: #343c70;
+}
+@media (max-width: 600px) {
+  .toolbar {
+    gap: 5px;
+  }
+  .voice-row #status,
+  .voice-row button {
+    font-size: 13px;
+  }
+  .input-tools {
+    gap: 4px;
+  }
+  .input-tools button {
+    min-height: 40px;
+    padding-inline: 7px;
+  }
+  #intro h2 {
+    font-size: clamp(23px, 6.4vw, 29px);
+    margin-top: 8px;
+  }
+  #intro svg {
+    max-height: 50px;
+  }
+  #intro p {
+    margin-bottom: 5px;
+  }
+  #phrases {
+    margin-bottom: 9px;
+  }
+  #reply {
+    font-size: 18px;
+  }
+}
+@media (max-height: 780px) {
+  #intro svg {
+    display: none;
+  }
+}
+@media (max-height: 760px) {
+  main[data-practice] {
+    min-height: 555px;
+  }
+  #thread {
+    min-height: 125px;
+  }
+  #intro h2 {
+    display: none;
+  }
+  #intro p {
+    font-size: 15px;
+    margin: 0;
+    line-height: 1.3;
+  }
+  #demo {
+    min-height: 40px;
+    margin-bottom: 0;
+  }
+  #phrases button {
+    min-height: 40px;
+  }
+  #phrases {
+    margin: 0 0 6px;
+  }
+  #reply {
+    height: 56px;
+    min-height: 56px;
+  }
+  .actions {
+    margin-top: 6px;
+  }
+  main[data-practice] footer {
+    font-size: 13px;
+    line-height: 1.25;
+    padding: 5px 0;
+  }
+}
+@media (max-width: 365px) {
+  #phrases {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #phrases button {
+    font-size: 15px;
+    padding-inline: 3px;
+  }
+}

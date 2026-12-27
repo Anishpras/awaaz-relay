@@ -143,7 +143,7 @@ export function CaptionTools({ text, locale, canInsert, onInsert }: Props) {
                   ? "Hinglish"
                   : result.action === "simplify"
                     ? "Plain language · Check against the original"
-                    : "Suggested reply · Review before speaking"}
+                    : "Suggested reply · Check for promises you didn’t intend"}
             </small>
             <div
               className="caption-result"
@@ -172,8 +172,12 @@ export function CaptionTools({ text, locale, canInsert, onInsert }: Props) {
               ))}
             {result.action === "suggest" &&
               (canInsert ? (
-                <button type="button" onClick={() => onInsert(result.value)}>
-                  Use draft
+                <button
+                  type="button"
+                  disabled={!!pending}
+                  onClick={() => onInsert(result.value)}
+                >
+                  Edit draft
                 </button>
               ) : (
                 <small>

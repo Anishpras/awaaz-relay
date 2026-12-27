@@ -28,7 +28,13 @@ To regenerate just one sample with a local dev key and available credits, run `n
 
 [Open Awaaz Relay](https://awaaz-relay-eight.vercel.app/app) on a phone or computer. Pick a language, select a quick reply, and press **Speak** or **Show text**. Speech uses Sarvam exclusively. Without a configured key you can still show text and try the recorded demo. The sample conversation is scripted. Microphone captions need Sarvam live mode.
 
-## Hindi and Hinglish
+## Typing with English letters
+
+All ten Indian languages have Roman and native shortcuts. Select Tamil and type “Naalai sandhippom” in Tanglish. **Speak** converts Roman input to Tamil script before sending it to Bulbul with Tamil selected. **Convert to Tamil** lets you check or edit the text first. The same flow works for Hindi, Bengali, Marathi, Telugu, Gujarati, Kannada, Malayalam, Punjabi and Odia. English goes straight to speech.
+
+Conversion changes the script, not the meaning or language. Spelling, names and borrowed words can be ambiguous. Mixed native and Roman text goes directly to speech. Use the selected script for important details. Show text preserves the words you typed.
+
+### Hindi and Hinglish
 
 With Hindi selected, **Hinglish** starts with Roman shortcuts such as “Ek minute”. Switch to **हिन्दी** for “एक मिनट”. You can type either script at any time. Changing shortcuts preserves your draft.
 
@@ -37,7 +43,7 @@ In Sarvam live mode, try typing “Haan, kal subah milte hain.” Choose **Conve
 ### More ways to join the conversation
 
 - **Dictate** appears beside an empty composer. Say a short phrase and pause. [Dictate](https://docs.sarvam.ai/api/api-guides-tutorials/dictate/overview) returns an editable draft in the selected script. The first phrase is captured for up to eight seconds. Listening and dictation are separate actions.
-- **Scan note** accepts one PNG or JPEG of up to 3 MB. Select the language first. **Send to Sarvam** uploads the image to [Document AI](https://docs.sarvam.ai/api/api-guides-tutorials/document-ai/overview). Correct any errors and keep up to 400 characters. **Add to conversation** inserts the text without speaking it. Cancel stops local polling but cannot retract an upload.
+- **Scan note** lets you drop or choose one PNG or JPEG up to 3 MB, or open the camera and take a photo. Review the preview before sending. Canceling the picker keeps the dialog and your previous photo. Select the language first. **Send to Sarvam** uploads the image to [Document AI](https://docs.sarvam.ai/api/api-guides-tutorials/document-ai/overview). Correct any errors and keep up to 400 characters. **Add to conversation** inserts the text without speaking it. Cancel stops local polling but cannot retract an upload.
 - **Simplify** offers a shorter version of a caption or note using Gemma 4 through [Token Factory](https://docs.sarvam.ai/api/token-factory/chat-completions). Compare it with the original before relying on dates or details.
 
 ## Run locally
@@ -107,3 +113,5 @@ Run `pnpm check` for formatting, strict type checking, and route handler, mocked
 - `worklet/mic.ts` runs on the audio thread. The dev, test and build commands compile it into an ignored browser asset. Run `pnpm worklet` after changing it during development.
 - `pnpm build` followed by `pnpm start` runs the optimized app locally.
 - `pnpm format` formats the TypeScript and CSS. GitHub Actions checks formatting, types, tests and the production build.
+
+On Dec 27, one Roman-script phrase per Indian language completed transliteration and Bulbul playback. This tests the flow, not pronunciation accuracy. In one Kannada trial, `Naale belagge sigona` returned `ನಾಳೆ ಬೆಳಗ್ಗೆ ಸಿಗೋ`, shortening the intended final word `ಸಿಗೋಣ`. Check the converted spelling before speaking if the exact wording matters.

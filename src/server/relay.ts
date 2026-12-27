@@ -136,7 +136,7 @@ export async function relay(
       if (operation === "dictate") {
         body.set(
           "mode",
-          language_code === "hi-IN" &&
+          language_code !== "en-IN" &&
             request.headers.get("x-script") === "latin"
             ? "translit"
             : "transcribe",
@@ -152,11 +152,12 @@ export async function relay(
       headers["Content-Type"] = "application/json";
       if (operation === "script") {
         const latin = request.headers.get("x-script") === "latin";
-        if (language_code !== "hi-IN") return fail(400, "Choose Hindi.");
+        if (language_code === "en-IN")
+          return fail(400, "Choose an Indian language.");
         body = JSON.stringify({
           input: text,
-          source_language_code: latin ? "hi-IN" : "en-IN",
-          target_language_code: latin ? "en-IN" : "hi-IN",
+          source_language_code: latin ? language_code : "en-IN",
+          target_language_code: latin ? "en-IN" : language_code,
         });
       } else if (operation === "translate") {
         const target = request.headers.get("x-target-language");

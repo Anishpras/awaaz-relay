@@ -6,7 +6,11 @@ import { Wave, Conversation, Microphone } from "../../client/icons";
 import { speak, capture } from "../../client/speech";
 import { InputTools } from "../../client/input-tools";
 import {
-  hinglish,
+  romanPhrases,
+  romanNames,
+  scriptTag,
+  languageNames,
+  needsConversion,
   languages,
   phrases,
   isLocale,
@@ -40,8 +44,8 @@ export default function Home() {
     listening = mode === "listening";
   const sample = !!log[0]?.sample;
   const [roman, setRoman] = useState(true);
-  const latin = locale === "hi-IN" && roman;
-  const items = latin ? hinglish : phrases[locale];
+  const latin = locale !== "en-IN" && roman;
+  const items = latin ? romanPhrases[locale] : phrases[locale];
   const canPractice = (locale === "hi-IN" || locale === "ta-IN") && !reply;
   const empty = !reply.trim();
   function stop() {
@@ -230,19 +234,31 @@ export default function Home() {
           {practice && (
             <Practice
               initial={
-                locale === "ta-IN" ? "ta-IN" : latin ? "hi-Latn" : "hi-IN"
+                locale === "ta-IN"
+                  ? latin
+                    ? "ta-Latn"
+                    : "ta-IN"
+                  : latin
+                    ? "hi-Latn"
+                    : "hi-IN"
               }
               onDraft={(draft, script, prompt) => {
+                const nextLocale =
+                  script === "ta-Latn"
+                    ? "ta-IN"
+                    : script === "hi-Latn"
+                      ? "hi-IN"
+                      : script;
                 setLog([
                   {
                     text: prompt,
                     mine: false,
                     sample: true,
-                    locale: script === "hi-Latn" ? "hi-IN" : script,
+                    locale: nextLocale,
                   },
                 ]);
-                setLocale(script === "hi-Latn" ? "hi-IN" : script);
-                setRoman(script === "hi-Latn");
+                setLocale(nextLocale);
+                setRoman(script.endsWith("-Latn"));
                 setPractice(false);
                 setReply(draft);
                 setError("");
@@ -264,7 +280,11 @@ export default function Home() {
                 {listening
                   ? "Pause after each question. Tap Stop when you’re done."
                   : reply
-                    ? "Show text fills the screen with just your reply."
+                    ? ready && needsConversion(reply, locale)
+                      ? "Speak reads your words in " +
+                        languageNames[locale] +
+                        ". Use Convert to check the spelling first."
+                      : "Show text fills the screen with just your reply."
                     : ready
                       ? "Put the call on speaker. Tap Listen for captions, or type a reply below and tap Speak."
                       : "Type a reply to play it aloud or show it in large text."}
@@ -301,7 +321,10 @@ export default function Home() {
             {log.map((line, index) => (
               <article
                 key={index}
-                lang={line.locale === "od-IN" ? "or-IN" : line.locale}
+                lang={scriptTag(
+                  line.locale,
+                  needsConversion(line.text, line.locale),
+                )}
                 className={line.mine ? "mine" : ""}
               >
                 <small lang="en">
@@ -348,7 +371,7 @@ export default function Home() {
           </div>
         </div>
         <div className="input-tools">
-          {locale === "hi-IN" && empty && (
+          {locale !== "en-IN" && empty && (
             <div
               className="scripts"
               role="group"
@@ -359,14 +382,14 @@ export default function Home() {
                 aria-pressed={latin}
                 onClick={() => setRoman(true)}
               >
-                Hinglish
+                {romanNames[locale]}
               </button>
               <button
                 type="button"
                 aria-pressed={!latin}
                 onClick={() => setRoman(false)}
               >
-                हिन्दी
+                {languages[locale]}
               </button>
             </div>
           )}
@@ -389,7 +412,7 @@ export default function Home() {
           {items.slice(0, 4).map((text) => (
             <button
               key={text}
-              lang={latin ? "hi-Latn" : locale === "od-IN" ? "or-IN" : locale}
+              lang={scriptTag(locale, latin)}
               disabled={speaking}
               onClick={() => {
                 const el = input.current;
@@ -421,12 +444,16 @@ export default function Home() {
           <textarea
             id="reply"
             ref={input}
-            lang={latin ? "hi-Latn" : locale === "od-IN" ? "or-IN" : locale}
+            lang={scriptTag(locale, latin)}
             rows={2}
             maxLength={400}
             placeholder={
               latin
-                ? "Type in Hinglish · Kal milte hain…"
+                ? locale === "hi-IN"
+                  ? "Type in Hinglish · Kal milte hain…"
+                  : locale === "ta-IN"
+                    ? "Tanglish · Naalai sandhippom…"
+                    : "Type " + languageNames[locale] + " in English letters…"
                 : locale === "hi-IN"
                   ? "कल मिलते हैं…"
                   : "Type your reply…"
@@ -494,9 +521,11 @@ export default function Home() {
           they finish.
         </p>
         <p>
-          <strong>Write your answer.</strong> Pick a phrase or type one. With
-          Hindi selected, type “Kal milte hain” and tap Convert to Hindi to
-          review the spelling. Dictate lets you speak a draft instead.
+          <strong>Write your answer.</strong> Pick a phrase or type one. Choose
+          your language. Type in its script or use English letters, like “Naalai
+          sandhippom” for Tamil. Speak converts Roman letters automatically. Use
+          Convert first to check the spelling. Dictate lets you speak a draft
+          instead.
         </p>
         <p>
           <strong>Share one reply.</strong> Speak reads it aloud. Show text
@@ -539,7 +568,16 @@ export default function Home() {
           </button>
         </div>
         <div className="card-body" data-flipped={flipped}>
-          <div lang={selected?.locale === "od-IN" ? "or-IN" : selected?.locale}>
+          <div
+            lang={
+              selected
+                ? scriptTag(
+                    selected.locale,
+                    needsConversion(selected.text, selected.locale),
+                  )
+                : undefined
+            }
+          >
             {selected?.text}
           </div>
         </div>

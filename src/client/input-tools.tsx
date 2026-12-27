@@ -1,5 +1,11 @@
+import { NotePhoto } from "./note-photo";
 import { useEffect, useRef, useState } from "react";
-import type { Locale } from "../lib/languages";
+import {
+  romanNames,
+  languageNames,
+  hasNative,
+  type Locale,
+} from "../lib/languages";
 import { capture } from "./speech";
 
 type Props = {
@@ -27,14 +33,13 @@ export function InputTools({
   const [file, setFile] = useState<File>();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  const toLatin = /[\u0900-\u097f]/.test(reply);
+  const toLatin = hasNative(reply, locale);
   useEffect(() => {
     const hide = () => {
       if (document.hidden && active.current) {
         active.current.abort();
         active.current = null;
         setPending(false);
-        setFile(undefined);
         setError("Request interrupted. Close and try again.");
       }
     };
@@ -52,14 +57,18 @@ export function InputTools({
     setPreview("");
     setError("");
     setPending(false);
+    setNoteOpen(false);
     dialog.current?.close();
   }
   async function start(action: Tool, upload?: File) {
     setTool(action);
     setError("");
     if (!dialog.current?.open) dialog.current?.showModal();
-    if (action === "document" && !upload) return;
-    if (upload) setFile(undefined);
+    if (action === "document" && !upload) {
+      setNoteOpen(true);
+      return;
+    }
+
     if (active.current) return;
     const controller = new AbortController();
     active.current = controller;
@@ -119,16 +128,18 @@ export function InputTools({
     }
   }
   const isNote = tool === "document";
+  const [noteOpen, setNoteOpen] = useState(false);
   return (
     <>
-      {locale === "hi-IN" && !!reply.trim() && (
+      {locale !== "en-IN" && !!reply.trim() && (
         <button
           disabled={disabled}
           type="button"
           className="convert-script"
           onClick={() => start("script")}
         >
-          {toLatin ? "Convert to Hinglish" : "Convert to Hindi"}
+          {"Convert to " +
+            (toLatin ? romanNames[locale] : languageNames[locale])}
         </button>
       )}
       {!reply && (
@@ -150,7 +161,9 @@ export function InputTools({
       <dialog
         className="input-panel"
         ref={dialog}
-        onCancel={close}
+        onCancel={(event) => {
+          if (event.target === event.currentTarget) close();
+        }}
         aria-labelledby="tool-title"
       >
         <h2 id="tool-title">
@@ -159,40 +172,18 @@ export function InputTools({
             : tool === "dictate"
               ? "Dictate a reply"
               : toLatin
-                ? "Review Hinglish"
-                : "Review Hindi"}
+                ? "Review " + romanNames[locale]
+                : "Review " + languageNames[locale]}
         </h2>
-        {isNote && !editing && !pending && (
-          <>
-            <p>
-              Choose a clear PNG or JPEG up to 3 MB. Only send a photo you have
-              permission to share with Sarvam.
-            </p>
-            <input
-              aria-label="Photo of a note"
-              type="file"
-              accept="image/png,image/jpeg"
-              onChange={(e) => {
-                const next = e.target.files?.[0];
-                const valid =
-                  next &&
-                  next.size <= 3000000 &&
-                  ["image/jpeg", "image/png"].includes(next.type);
-                setError(
-                  next && !valid ? "Select a PNG or JPEG up to 3 MB." : "",
-                );
-                setFile(valid ? next : undefined);
-              }}
-            />
-
-            <button
-              disabled={!file}
-              type="button"
-              onClick={() => start("document", file)}
-            >
-              Send to Sarvam
-            </button>
-          </>
+        {isNote && noteOpen && !editing && !pending && (
+          <NotePhoto
+            file={file}
+            onSelect={setFile}
+            onError={setError}
+            send={() => {
+              if (file) void start("document", file);
+            }}
+          />
         )}
         {pending && (
           <p role="status">

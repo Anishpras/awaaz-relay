@@ -967,3 +967,71 @@ a.brand {
     padding-inline: 3px;
   }
 }
+.input-panel .note-drop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 2px dashed #85849b;
+  background: #f0effa;
+  padding: 20px 12px;
+  border-radius: 14px;
+}
+.note-drop strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 17px;
+}
+.note-drop span {
+  color: var(--rust);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.note-drop small {
+  margin: 0;
+  font-size: 14px;
+}
+.note-drop svg {
+  color: var(--rust);
+}
+.input-panel .note-drop[data-dragging="true"] {
+  border-color: var(--rust);
+  background: var(--peach);
+}
+.note-drop img,
+.note-camera {
+  max-width: 100%;
+  max-height: 32dvh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.note-camera {
+  background: var(--ink);
+  min-height: 140px;
+}
+.note-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.note-actions button {
+  flex: auto;
+  gap: 6px;
+}
+.input-panel .note-info {
+  font-size: 15px;
+  line-height: 1.4;
+  margin: 0;
+}
+.input-panel button {
+  min-height: 44px;
+}
+.input-panel [role="alert"] {
+  color: var(--rust);
+  margin: 0;
+}
+@media (max-width: 480px) {
+  dialog.input-panel {
+    padding: 18px;
+    gap: 10px;
+  }
+}

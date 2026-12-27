@@ -1,8 +1,14 @@
 import { wav } from "../lib/audio";
-import type { Locale } from "../lib/languages";
+import {
+  needsConversion,
+  hasNative,
+  romanPhrases,
+  phrases,
+  type Locale,
+} from "../lib/languages";
 
 async function request(
-  path: "speak" | "listen" | "dictate",
+  path: "script" | "speak" | "listen" | "dictate",
   language: Locale,
   body: string | ArrayBuffer,
   signal: AbortSignal,
@@ -32,6 +38,17 @@ export async function speak(
   language: Locale,
   signal: AbortSignal,
 ) {
+  if (needsConversion(text, language)) {
+    const index = romanPhrases[language].findIndex(
+      (phrase) => phrase.toLowerCase() === text.toLowerCase(),
+    );
+    const native =
+      phrases[language][index] ??
+      (await request("script", language, text, signal));
+    if (!hasNative(native, language) || native.length > 400)
+      throw new Error("Could not convert reply");
+    text = native;
+  }
   const audio = await request("speak", language, text, signal);
   signal.throwIfAborted();
   const playback = new Audio("data:audio/wav;base64," + audio);

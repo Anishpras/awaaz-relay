@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { languages, isLocale, type Locale } from "../lib/languages";
+import {
+  romanNames,
+  scriptTag,
+  languages,
+  isLocale,
+  type Locale,
+} from "../lib/languages";
 
 type Action = "translate" | "suggest" | "simplify" | "script";
 interface Props {
@@ -109,13 +115,13 @@ export function CaptionTools({ text, locale, canInsert, onInsert }: Props) {
         >
           Suggest reply
         </button>
-        {locale === "hi-IN" && (
+        {locale !== "en-IN" && (
           <button
             type="button"
             disabled={!!pending}
             onClick={() => run("script")}
           >
-            Read in Hinglish
+            Read in {romanNames[locale]}
           </button>
         )}
         <button
@@ -140,7 +146,7 @@ export function CaptionTools({ text, locale, canInsert, onInsert }: Props) {
               {result.action === "translate"
                 ? "Translation"
                 : result.action === "script"
-                  ? "Hinglish"
+                  ? romanNames[locale]
                   : result.action === "simplify"
                     ? "Plain language · Check against the original"
                     : "Suggested reply · Check for promises you didn’t intend"}
@@ -149,7 +155,7 @@ export function CaptionTools({ text, locale, canInsert, onInsert }: Props) {
               className="caption-result"
               lang={
                 result.action === "script"
-                  ? "hi-Latn"
+                  ? scriptTag(locale, true)
                   : (result.action === "translate" ? target : locale).replace(
                       "od-IN",
                       "or-IN",

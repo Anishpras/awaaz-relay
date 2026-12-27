@@ -1,5 +1,10 @@
 // The production build supplies only public files from the static conversation page.
-declare const shellFiles: string[];
+const shellFiles = [
+  "/manifest.webmanifest",
+  "/awaaz-192.png",
+  "/awaaz-512.png",
+  "/awaaz-180.png",
+];
 declare const shellVersion: string;
 const sw = self as unknown as ServiceWorkerGlobalScope;
 const prefix = "awaaz-shell-";
@@ -8,8 +13,23 @@ sw.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(version);
+      const response = await fetch("/app", {
+        credentials: "omit",
+        cache: "reload",
+        redirect: "error",
+      });
+      if (!response.ok) throw Error("Conversation unavailable");
+      const html = await response.clone().text();
+      const assets = new Set(
+        html.match(/\/_next\/static\/[\w./-]+\.(?:js|css)(?:\?[\w=&.-]+)?/g),
+      );
+      if (
+        ![...assets].some((path) => path.includes(".js")) ||
+        ![...assets].some((path) => path.includes(".css"))
+      )
+        throw Error("No conversation bundle found");
       await cache.addAll(
-        shellFiles.map(
+        [...shellFiles, ...assets].map(
           (path) =>
             new Request(path, {
               credentials: "omit",
@@ -18,6 +38,7 @@ sw.addEventListener("install", (event) => {
             }),
         ),
       );
+      await cache.put("/app", response);
       await sw.skipWaiting();
     })(),
   );
@@ -54,13 +75,12 @@ sw.addEventListener("fetch", (event) => {
       })(),
     );
   } else if (
-    url.pathname !== "/app" &&
-    shellFiles.includes(url.pathname) &&
-    !url.search
+    url.pathname.startsWith("/_next/static/") ||
+    shellFiles.includes(url.pathname)
   ) {
     event.respondWith(
       caches
-        .match(url.pathname, { cacheName: version })
+        .match(req, { cacheName: version })
         .then((hit) => hit ?? fetch(req)),
     );
   }

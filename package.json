@@ -9,7 +9,7 @@
   "scripts": {
     "worklet": "tsc -p worklet",
     "dev": "tsc -p worklet && next dev -H localhost -p 3000",
-    "build": "tsc -p worklet && next build --webpack && tsc -p worker && node --experimental-strip-types scripts/offline.mts",
+    "build": "tsc -p worklet && tsc -p worker && node --experimental-strip-types scripts/offline.mts && next build --webpack",
     "start": "next start -H localhost -p 3000",
     "typecheck": "tsc --noEmit",
     "test": "tsc -p worklet && node --import tsx --test tests/*.test.ts",

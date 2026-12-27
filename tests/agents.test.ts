@@ -92,3 +92,28 @@ test("empty, overlong and partial drafts never replace user text", () => {
   assert.throws(() => readDraft(events.split('data: {"type":"finish"}')[0]!));
   assert.throws(() => readDraft('data: {"type":"error"}\n' + events));
 });
+
+test("Cowork rejects truncated or tool-only completions even with a done marker", () => {
+  for (const finishReason of ["length", "tool-calls", "content-filter"]) {
+    const partial = events.replace(
+      '{"type":"finish"}',
+      JSON.stringify({ type: "finish", finishReason }),
+    );
+    assert.throws(() => readDraft(partial + "data: [DONE]\n"));
+  }
+});
+test("Cowork quotes a mixed-script note without changing its wording", () => {
+  const message = 'कल "maybe" at 5, please wait mat karna.\nNo calls.';
+  assert.equal(JSON.parse(familyTask(message).split("\n").at(-1)!), message);
+});
+test("failed Cowork responses still request session cleanup", async () => {
+  const methods: string[] = [];
+  const response = await family(request(false), cfg, async (url, options) => {
+    methods.push(options?.method ?? "");
+    if (String(url).endsWith("/conversations"))
+      return Response.json({ id: "temp" });
+    return new Response(null, { status: 503 });
+  });
+  assert.equal(response.status, 502);
+  assert.deepEqual(methods, ["POST", "POST", "DELETE"]);
+});

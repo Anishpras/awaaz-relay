@@ -1748,10 +1748,21 @@ main.large article,
   background: #fffaf1;
   border-radius: 10px;
 }
-.family-draft[open] {
+.family-review {
   display: grid;
-  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  overflow-wrap: anywhere;
   padding-bottom: 12px;
+}
+.family-review button {
+  width: 100%;
+  min-height: 48px;
+}
+.family-review .keep-original:not(:disabled) {
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid currentColor;
 }
 .family-draft blockquote {
   margin: 0;

@@ -43,7 +43,12 @@ export function FamilyDraft({
       });
       const body = await res.json();
       if (!res.ok || typeof body.value !== "string") throw Error();
-      if (!controller.signal.aborted) setDraft(body.value);
+      if (controller.signal.aborted) return;
+      if (body.value.trim() === text.trim()) {
+        setStatus("Cowork suggested no changes. Your original is still here.");
+      } else {
+        setDraft(body.value);
+      }
     } catch {
       if (!controller.signal.aborted)
         setStatus(
@@ -52,6 +57,7 @@ export function FamilyDraft({
     } finally {
       if (active.current === controller) {
         active.current = null;
+        agree(false);
         setPending(false);
       }
     }
@@ -64,90 +70,105 @@ export function FamilyDraft({
       }}
     >
       <summary>
-        {enabled ? "Polish this family message" : "Prepare a task for Cowork"}
+        {enabled ? "Edit with Sarvam Cowork" : "Prepare a task for Cowork"}
       </summary>
-      <p>
-        Only the family message below is included. Use fictional details. Leave
-        out names and medical information.
-      </p>
-      {enabled && <blockquote>{text}</blockquote>}
-      {enabled && (
-        <>
-          {draft ? (
-            <>
-              <strong>Suggested wording</strong>
-              <p>{draft}</p>
-              <small>Check every detail before replacing your message.</small>
-              <button
-                type="button"
-                onClick={() => {
-                  apply(draft);
-                  reset();
-                }}
-              >
-                Use this wording
-              </button>
-              <button type="button" onClick={reset}>
-                Keep original
-              </button>
-            </>
-          ) : (
-            <>
-              <label className="consent">
-                <input
-                  type="checkbox"
-                  checked={consent}
-                  disabled={pending}
-                  onChange={(e) => agree(e.target.checked)}
-                />
-                I agree to send this fictional message to Sarvam Managed Agents
-                for rewriting.
-              </label>
-              <button
-                type="button"
-                disabled={!consent}
-                onClick={pending ? reset : tidy}
-              >
-                {pending ? "Cancel draft" : "Suggest wording"}
-              </button>
-            </>
-          )}
-        </>
-      )}
-      <div className="handoff">
+      <div className="family-review">
         <p>
-          In Sarvam Cowork, paste the task below. Review the result and paste
-          the wording you want into My family update.
+          Use fictional details only. Leave out names and medical information.
+          Your recordings and care team notes stay here.
         </p>
-        <textarea
-          readOnly
-          aria-label="Cowork task"
-          rows={4}
-          value={task}
-          onFocus={(e) => e.currentTarget.select()}
-        />
-        <button
-          type="button"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(task);
-              setStatus("Task copied. Paste it into Cowork when ready.");
-            } catch {
-              setStatus("Select and copy the task above.");
-            }
-          }}
-        >
-          Copy task for Cowork
-        </button>
-        <a
-          href="https://indus.sarvam.ai/indus"
-          rel="noreferrer"
-          target="_blank"
-        >
-          Open Sarvam Cowork ↗
-        </a>
+        {enabled && (
+          <>
+            <strong>Your message</strong>
+            <blockquote>{text}</blockquote>
+          </>
+        )}
+        {enabled && (
+          <>
+            {draft ? (
+              <>
+                <strong>Suggested wording</strong>
+                <blockquote aria-live="polite">{draft}</blockquote>
+                <small>
+                  Check the timing, requests and anything you’re unsure about.
+                  Nothing is sent to family.
+                </small>
+                <button
+                  type="button"
+                  onClick={() => {
+                    apply(draft);
+                    reset();
+                  }}
+                >
+                  Use this wording
+                </button>
+                <button type="button" className="keep-original" onClick={reset}>
+                  Keep original
+                </button>
+              </>
+            ) : (
+              <>
+                <label className="consent">
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    disabled={pending}
+                    onChange={(e) => agree(e.target.checked)}
+                  />
+                  Send only this message to our Sarvam Cowork agent for editing.
+                  Sarvam may retain a copy.
+                </label>
+                <button
+                  type="button"
+                  disabled={!pending && !consent}
+                  onClick={pending ? reset : tidy}
+                >
+                  {pending ? "Cancel draft" : "Suggest wording"}
+                </button>
+              </>
+            )}
+          </>
+        )}
+        <details open={!enabled}>
+          <summary>Use the Cowork website manually</summary>
+          <div className="handoff">
+            <p>
+              In Sarvam Cowork, paste the task below. Review the result and
+              paste the wording you want into My family update.
+            </p>
+            <textarea
+              readOnly
+              aria-label="Cowork task"
+              rows={4}
+              value={task}
+              onFocus={(e) => e.currentTarget.select()}
+            />
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(task);
+                  setStatus("Task copied. Paste it into Cowork when ready.");
+                } catch {
+                  setStatus("Select and copy the task above.");
+                }
+              }}
+            >
+              Copy task for Cowork
+            </button>
+            <a
+              href="https://indus.sarvam.ai/indus"
+              rel="noreferrer"
+              target="_blank"
+            >
+              Open Sarvam Cowork ↗
+            </a>
+          </div>
+        </details>
+        <small role="status">
+          {pending ? "Editing your message…" : status}
+        </small>
       </div>
-      <small role="status">{status}</small>
     </details>
   );
 }

@@ -91,7 +91,7 @@ export function readDraft(events: string) {
     const event = JSON.parse(data);
     if (
       ["error", "abort"].includes(event.type) ||
-      event.finishReason === "error"
+      (event.finishReason != null && event.finishReason !== "stop")
     )
       throw Error();
     if (event.type === "text-delta" && typeof event.delta === "string")

@@ -26,7 +26,9 @@ Open **Help → Reading & reach** to move the conversation controls near your th
 
 **Live family practice with Sarvam Voice Agents** is available under **Try a practice call → Practice with a voice agent**. A family member can rehearse a short question like “Should I bring a sweater?” and get spoken feedback with captions. Use fictional details. The microphone starts only after consent. Sarvam may retain audio and transcripts. Press **End practice** to stop. This browser exercise does not dial a phone number.
 
-See [agent setup and privacy](AGENT-SETUP.md) for the Cowork message handoff and optional Voice Agents and Managed Agents workflows.
+**Sarvam Cowork** helps turn a rambling family update into a short message. In [Visit notes](https://awaaz-relay-eight.vercel.app/app#visit), type a fictional message under **My family update**, open **Edit with Sarvam Cowork**, review the consent and select **Suggest wording**. Try “matlab matlab kal shayad main na aa paun please mera wait mat karna”. Check that *shayad* and *mat* survive. Choose **Keep original** or **Use this wording**. You can undo the last change until you edit the field. Nothing is sent to relatives.
+
+The server talks to a dedicated Indus Cowork agent through the Managed Agents API. Only the family field goes into its prompt. The website handoff is available when automatic editing is unavailable. See [agent setup and privacy](AGENT-SETUP.md).
 
 ## Visit notes · fictional demo
 

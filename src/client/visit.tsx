@@ -28,6 +28,7 @@ export function Visit({
   const panel = useRef<HTMLDialogElement>(null);
   const [opened, setOpened] = useState(false);
   const [notes, setNotes] = useState(["", "", ""]);
+  const [originalFamily, setOriginalFamily] = useState("");
   const [clips, setClips] = useState<Clip[]>([]);
   const urls = useRef(new Set<string>());
   const recorder = useRef<MediaRecorder | null>(null);
@@ -67,6 +68,7 @@ export function Visit({
     for (const url of urls.current) URL.revokeObjectURL(url);
     urls.current.clear();
     setClips([]);
+    setOriginalFamily("");
     setNotes(["", "", ""]);
     setError("");
     setConfirm(false);
@@ -324,12 +326,26 @@ export function Visit({
               spellCheck={false}
               placeholder={hint}
               value={notes[index] ?? ""}
-              onChange={(e) =>
+              onChange={(e) => {
+                if (index === 2) setOriginalFamily("");
                 setNotes(
                   notes.map((v, i) => (i === index ? e.target.value : v)),
-                )
-              }
+                );
+              }}
             />
+            {index === 2 && originalFamily && (
+              <button
+                type="button"
+                onClick={() => {
+                  setNotes((old) =>
+                    old.map((value, i) => (i === 2 ? originalFamily : value)),
+                  );
+                  setOriginalFamily("");
+                }}
+              >
+                Undo Cowork edit
+              </button>
+            )}
             {opened &&
               index === 2 &&
               notes[2]?.trim() &&
@@ -339,9 +355,10 @@ export function Visit({
                   key={notes[2]}
                   text={notes[2]}
                   enabled={familyAgent}
-                  apply={(text) =>
-                    setNotes((old) => old.map((v, i) => (i === 2 ? text : v)))
-                  }
+                  apply={(text) => {
+                    setOriginalFamily(notes[2] ?? "");
+                    setNotes((old) => old.map((v, i) => (i === 2 ? text : v)));
+                  }}
                 />
               )}
             {index > 0 && (

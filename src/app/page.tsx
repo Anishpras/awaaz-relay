@@ -1,3 +1,4 @@
+import { Install } from "../client/install";
 import Link from "next/link";
 import { SiteNav } from "./site-nav";
 import { Papa, Reply, Chai } from "./cutouts";
@@ -10,27 +11,30 @@ export default function Landing() {
       <main className={"storyMain " + styles.book}>
         <section className={styles.chapter}>
           <div className={styles.copy}>
-            <span className={styles.label}>01 / The call</span>
+            <span className={styles.label}>01 / When speaking is hard</span>
             <h1>
-              It’s Papa.
-              <br />
-              He’s asking if
-              <br />
-              you’ll be <em>home.</em>
+              Type a reply.
+              <br /> Let Papa <em>hear it.</em>
             </h1>
             <p>
-              You’re resting your voice after surgery. You know exactly what you
-              want to say. On his end, there’s just silence.
+              You’re resting your voice after surgery. Papa calls to ask if
+              you’ll be home tomorrow.
             </p>
             <p>
-              We built Awaaz Relay so you can type the words and Papa can hear
-              them on the call.
+              Keep the call on speaker. On a{" "}
+              <strong>second phone or laptop</strong>, Awaaz Relay can caption
+              what he says and read your typed reply aloud.
+            </p>
+            <p>
+              In person, show large text or use{" "}
+              <Link href="/app#visit">Visit notes</Link> to prepare a family
+              update.
             </p>
             <div className="storyActions">
               <Link className="cta" href="/demo">
-                Try the demo
+                Hear a sample call
               </Link>
-              <a href="#how">See how it works ↓</a>
+              <a href="#how">How it works ↓</a>
             </div>
           </div>
           <Scene
@@ -94,6 +98,31 @@ export default function Landing() {
             <Chai />
           </Scene>
         </section>
+        <section className={styles.chapter}>
+          <div className={styles.copy}>
+            <span className={styles.label}>04 / After a visit</span>
+            <h2>
+              “What did the <em>doctor say?”</em>
+            </h2>
+            <p>
+              By the third visitor, you’re tired of answering the same question.
+              Write it down once. Keep a separate question for your care team
+              and show family only the words you choose.
+            </p>
+            <p>
+              Visit notes stay in this tab until you erase them, reload or
+              leave. Try the demo with fictional details.
+            </p>
+            <Link href="/app#visit">Try visit notes →</Link>
+          </div>
+          <div className={styles.letter}>
+            <span>Family update · Example</span>
+            <p>
+              “I’m resting. I’ll know more tomorrow. Can you bring my blue
+              sweater?”
+            </p>
+          </div>
+        </section>
         <aside className={styles.note}>
           <strong>About this story</strong>
           <p>
@@ -102,7 +131,10 @@ export default function Landing() {
             doesn’t place calls. If you’re in the same room, you can also show
             your reply in large text.
           </p>
-          <Link href="/demo">Hear the Hindi and Tamil demo →</Link>
+          <div className="storyActions">
+            <Link href="/demo">Hear the Hindi and Tamil demo →</Link>
+            <Install />
+          </div>
         </aside>
       </main>
     </div>

@@ -16,6 +16,18 @@ In person, tap **Show text** to fill the screen without showing earlier messages
 
 Quick replies and sample conversations support Hindi, Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam, Punjabi, Odia and English.
 
+## Install and use offline
+
+Open [/app](https://awaaz-relay-eight.vercel.app/app) and tap **Install** for browser-specific instructions. On iPhone, use Safari’s Share menu and Add to Home Screen. Launch once while online. The installed app starts at the conversation. A production service worker caches the public conversation page, icons, manifest and versioned scripts and styles. Text, phrases and full-screen display work offline. Speech, captions, transliteration and photo reading need a connection. Only the language, script and text-size preferences are saved to local storage. Clearing site data removes the offline copy and preferences.
+
+## Visit notes · fictional demo
+
+Open [Visit notes](https://awaaz-relay-eight.vercel.app/app#visit) to keep a temporary note, prepare a message for the care team and show family a separate update. Each display contains only the chosen field. Done returns to the conversation and retains notes in the tab. Erase visit notes clears all three fields and clips. Reloading, navigating away, or closing the app can lose the entire visit.
+
+Recording is optional and requires microphone support, everyone's consent and facility permission. It captures nearby sound only. Stop after each question, or let the five-minute timer stop the clip. Hiding the tab or closing the dialog stops capture. Audio stays in memory for playback. There is no automatic transcription, recording of phone lines, sharing, or clinical storage. The other conversation tools use Sarvam, so keep health information out of them.
+
+This prototype is for fictional data. It has not been assessed for HIPAA compliance. Do not use it for patient records. Verify instructions directly with the care team.
+
 ## Try the recorded demo
 
 With Hindi or Tamil selected and the composer empty, press **Try a recorded conversation**. Play Papa’s question, switch among Hindi, Hinglish, English and Tamil, then choose **Preview a reply · Yes**. If you can’t promise a visit, choose **I’m not sure · Edit reply** instead. Papa’s question stays in view while you edit your answer. Nothing is spoken automatically. Play the recorded answer or select **Edit this reply** to change it and use **Show text**. The sample pairs previously generated Bulbul audio with fixed captions and translations. It needs no key or live microphone. Edited text never plays through the sample recording.

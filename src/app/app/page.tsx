@@ -1,5 +1,8 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { Visit } from "../../client/visit";
+import { Install } from "../../client/install";
+import { preferenceKey, readPreferences } from "../../lib/preferences";
 import { Practice } from "../../client/practice";
 import { CaptionTools } from "../../client/caption-tools";
 import { Wave, Conversation, Microphone } from "../../client/icons";
@@ -25,6 +28,9 @@ type Line = {
   note?: boolean;
 };
 export default function Home() {
+  const [visitDisplay, setVisitDisplay] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [practice, setPractice] = useState(false);
   const [locale, setLocale] = useState<Locale>("hi-IN");
   const help = useRef<HTMLDialogElement>(null);
@@ -54,16 +60,68 @@ export default function Home() {
     setMode("idle");
   }
   useEffect(() => {
-    const abort = new AbortController();
+    try {
+      const saved = readPreferences(localStorage.getItem(preferenceKey));
+      if (saved) {
+        setLocale(saved.locale);
+        setLarge(saved.large);
+        setRoman(saved.roman);
+      }
+    } catch {
+      /* Storage may be blocked. */
+    }
+    setLoaded(true);
+  }, []);
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      localStorage.setItem(
+        preferenceKey,
+        JSON.stringify({ locale, roman, large }),
+      );
+    } catch {
+      /* Preferences are optional. */
+    }
+  }, [loaded, locale, roman, large]);
+  useEffect(() => {
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    let abort = new AbortController();
+    const refresh = () => {
+      clearTimeout(retry);
+      abort.abort();
+      abort = new AbortController();
+      const signal = abort.signal;
+      if (!navigator.onLine) {
+        stop();
+        setOffline(true);
+        setReady(false);
+        setPractice(false);
+        setError("");
+        return;
+      }
 
-    fetch("/api/status", { signal: abort.signal, cache: "no-store" })
-      .then((r) => r.json())
-      .then((result) => {
-        if (!abort.signal.aborted) setReady(result?.ready === true);
+      fetch("/api/status", {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(8000)]),
+        cache: "no-store",
       })
-      .catch(() => {
-        if (!abort.signal.aborted) setReady(false);
-      });
+        .then((r) => r.json())
+        .then((result) => {
+          if (!signal.aborted) {
+            setOffline(false);
+            setReady(result?.ready === true);
+          }
+        })
+        .catch(() => {
+          if (!signal.aborted) {
+            setReady(false);
+            setOffline(true);
+            retry = setTimeout(refresh, 15000);
+          }
+        });
+    };
+    refresh();
+    window.addEventListener("online", refresh);
+    window.addEventListener("offline", refresh);
     const hide = () => {
       if (document.hidden) stop();
     };
@@ -71,6 +129,9 @@ export default function Home() {
     window.addEventListener("pagehide", stop);
     return () => {
       abort.abort();
+      clearTimeout(retry);
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("offline", refresh);
       active.current?.abort();
       document.removeEventListener("visibilitychange", hide);
       window.removeEventListener("pagehide", stop);
@@ -152,24 +213,26 @@ export default function Home() {
       }
     }
   }
-  const status = practice
-    ? "Choose a language and play the clips. Exit to start your own conversation."
-    : error ||
-      (speaking
-        ? "Speaking…"
-        : listening
-          ? "Listening…"
-          : sample
-            ? "Sample conversation"
-            : ready
-              ? "Sarvam live · Microphone off"
-              : ready === null
-                ? "Connecting to Sarvam…"
-                : "Sarvam unavailable · You can still use Show text");
+  const status = offline
+    ? "Offline · Text and visit notes"
+    : practice
+      ? "Choose a language and play the clips. Exit to start your own conversation."
+      : error ||
+        (speaking
+          ? "Speaking…"
+          : listening
+            ? "Listening…"
+            : sample
+              ? "Sample conversation"
+              : ready
+                ? "Sarvam live · Microphone off"
+                : ready === null
+                  ? "Connecting to Sarvam…"
+                  : "Sarvam unavailable · You can still use Show text");
   return (
     <>
       <header>
-        <a className="brand" href="/">
+        <a className="brand" href={offline ? undefined : "/"}>
           <Wave />
           Awaaz Relay
         </a>
@@ -205,7 +268,18 @@ export default function Home() {
       </header>
       <main data-practice={practice} className={large ? "large" : ""}>
         <div className="toolbar">
-          <h1>Conversation</h1>
+          <h1 className="sr-only">Conversation</h1>
+          <Visit
+            onOpen={() => {
+              stop();
+              setPractice(false);
+            }}
+            onShow={(text) => {
+              setVisitDisplay(true);
+              displayReply({ text, mine: true, locale });
+            }}
+          />
+          {!offline && <Install />}
           <button
             type="button"
             className="help-open"
@@ -286,10 +360,10 @@ export default function Home() {
                         ". Use Convert to check the spelling first."
                       : "Show text fills the screen with just your reply."
                     : ready
-                      ? "Put the call on speaker. Tap Listen for captions, or type a reply below and tap Speak."
+                      ? "Keep your call on speaker on a second phone. Tap Listen for captions or type here and tap Speak."
                       : "Type a reply to play it aloud or show it in large text."}
               </p>
-              {!reply && !listening && (
+              {!reply && !listening && !offline && (
                 <button
                   id="demo"
                   disabled={mode !== "idle"}
@@ -516,6 +590,16 @@ export default function Home() {
       >
         <h2>How to use Awaaz Relay</h2>
         <p>
+          <strong>Offline.</strong> Choose a phrase or type a reply and tap Show
+          text. Your language, script and caption size are saved on this device.
+          Messages aren’t saved.
+        </p>
+        <p>
+          <strong>Visit notes.</strong> Write down a conversation and prepare
+          separate messages for family and your care team. The chat’s Clear
+          button does not erase visit notes.
+        </p>
+        <p>
           <strong>Hear the other person.</strong> Put the call on speaker on a
           second device. With permission, tap Listen for captions. Tap Stop when
           they finish.
@@ -553,7 +637,10 @@ export default function Home() {
       <dialog
         ref={card}
         aria-label="Single reply"
-        onClose={() => setSelected(null)}
+        onClose={() => {
+          setSelected(null);
+          setVisitDisplay(false);
+        }}
       >
         <div className="card-controls">
           <button
@@ -564,7 +651,7 @@ export default function Home() {
             Rotate 180°
           </button>
           <button type="button" onClick={() => card.current?.close()}>
-            Back to chat
+            {visitDisplay ? "Back to notes" : "Back to chat"}
           </button>
         </div>
         <div className="card-body" data-flipped={flipped}>

@@ -277,3 +277,30 @@
     padding: 13px 16px;
   }
 }
+.letter {
+  position: relative;
+  background: #ffdd82;
+  padding: clamp(24px, 4vw, 54px);
+  transform: rotate(-2deg);
+  box-shadow: 7px 8px 0 var(--ink);
+}
+.letter::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 36%;
+  height: 28px;
+  width: 30%;
+  background: #e0cc98cc;
+  transform: rotate(5deg);
+}
+.letter span {
+  font: bold 14px monospace;
+  text-transform: uppercase;
+}
+.letter p {
+  font:
+    italic clamp(26px, 3vw, 42px)/1.2 Georgia,
+    serif;
+  color: var(--ink);
+}

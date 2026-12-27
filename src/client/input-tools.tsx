@@ -32,6 +32,7 @@ export function InputTools({
   const [editing, setEditing] = useState(false);
   const [preview, setPreview] = useState("");
   const [file, setFile] = useState<File>();
+  const [audible, setAudible] = useState(false);
   const [listening, setListening] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -76,6 +77,7 @@ export function InputTools({
     active.current = controller;
     const { signal } = controller;
     setListening(false);
+    setAudible(false);
     setPending(true);
     function finish(value: string, message?: string) {
       if (signal.aborted) return;
@@ -101,6 +103,7 @@ export function InputTools({
           finish,
           (message) => finish("", message),
           latin ? "latin" : "native",
+          setAudible,
         );
         if (signal.aborted) return;
         setListening(true);
@@ -197,8 +200,8 @@ export function InputTools({
             {tool === "dictate" ? (
               listening ? (
                 <>
-                  <strong>Speak now.</strong> Say your reply, then pause to
-                  review it.
+                  <strong>{audible ? "Sound detected." : "Speak now."}</strong>{" "}
+                  Say your reply, then pause to review it.
                 </>
               ) : (
                 "Starting microphone… Allow access when prompted."

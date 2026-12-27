@@ -6,6 +6,7 @@ import { initial, readProfile, profileKey, voices } from "../../lib/profile";
 import { Visit } from "../../client/visit";
 import { Install } from "../../client/install";
 import { preferenceKey, readPreferences } from "../../lib/preferences";
+import type { VoiceConfig } from "../../client/voice-practice";
 import { Practice } from "../../client/practice";
 import { CaptionTools } from "../../client/caption-tools";
 import { Wave, Conversation, Microphone } from "../../client/icons";
@@ -53,6 +54,10 @@ export default function Home() {
   const card = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState<Line | null>(null);
   const [flipped, setFlipped] = useState(false);
+  const [voiceConfig, setVoiceConfig] = useState<VoiceConfig | null>(null);
+  const [familyAgent, setFamilyAgent] = useState(false);
+  const [reach, setReach] = useState(false);
+  const [sound, setSound] = useState(false);
   const [large, setLarge] = useState(false);
   const [ready, setReady] = useState<boolean | null>(null);
   const [log, setLog] = useState<Line[]>([]);
@@ -69,7 +74,8 @@ export default function Home() {
   const [roman, setRoman] = useState(true);
   const latin = locale !== "en-IN" && roman;
   const items = latin ? romanPhrases[locale] : phrases[locale];
-  const canPractice = (locale === "hi-IN" || locale === "ta-IN") && !reply;
+  const canPractice =
+    (locale === "hi-IN" || locale === "ta-IN" || locale === "en-IN") && !reply;
   const empty = !reply.trim();
   function stop() {
     active.current?.abort();
@@ -78,6 +84,7 @@ export default function Home() {
   }
   useEffect(() => {
     try {
+      setReach(localStorage.getItem("awaaz.reach.v1") === "true");
       const saved = readPreferences(localStorage.getItem(preferenceKey));
       if (saved) {
         setLocale(saved.locale);
@@ -98,6 +105,7 @@ export default function Home() {
   useEffect(() => {
     if (!loaded) return;
     try {
+      localStorage.setItem("awaaz.reach.v1", String(reach));
       localStorage.setItem(
         preferenceKey,
         JSON.stringify({ locale, roman, large }),
@@ -105,7 +113,7 @@ export default function Home() {
     } catch {
       /* Preferences are optional. */
     }
-  }, [loaded, locale, roman, large]);
+  }, [loaded, locale, roman, large, reach]);
   useEffect(() => {
     let retry: ReturnType<typeof setTimeout> | undefined;
     let abort = new AbortController();
@@ -131,6 +139,8 @@ export default function Home() {
         .then((result) => {
           if (!signal.aborted) {
             setOffline(false);
+            setVoiceConfig(result?.voicePractice ?? null);
+            setFamilyAgent(result?.familyAgent === true);
             setReady(result?.ready === true);
           }
         })
@@ -191,6 +201,7 @@ export default function Home() {
     active.current = controller;
     if (sample) setLog([]);
     setError("");
+    setSound(false);
     setMicReady(false);
     setMode("listening");
     const fail = (message: string) => {
@@ -204,6 +215,8 @@ export default function Home() {
         controller.signal,
         (text) => append(text, false),
         fail,
+        undefined,
+        setSound,
       );
       if (!controller.signal.aborted) setMicReady(true);
     } catch (e) {
@@ -261,6 +274,48 @@ export default function Home() {
                 : ready === null
                   ? "Connecting to Sarvam…"
                   : "Sarvam unavailable · You can still use Show text");
+  const toolbar = (
+    <div className="toolbar" key="conversation-tools">
+      <button
+        id="listen"
+        title={
+          listening
+            ? "Stop the microphone"
+            : "Caption nearby speech with the microphone"
+        }
+        type="button"
+        hidden={!ready || practice}
+        disabled={speaking}
+        aria-pressed={listening}
+        onClick={listen}
+      >
+        <Microphone />
+        {listening ? "Stop listening" : "Listen for captions"}
+      </button>
+      <Visit
+        familyAgent={!!ready && familyAgent}
+        onOpen={() => {
+          stop();
+          setPractice(false);
+        }}
+        onShow={(text) => {
+          setVisitDisplay(true);
+          displayReply({ text, mine: true, locale });
+        }}
+      />
+
+      <button
+        type="button"
+        className="help-open"
+        onClick={() => {
+          stop();
+          help.current?.showModal();
+        }}
+      >
+        Help
+      </button>
+    </div>
+  );
   return (
     <>
       {setup && (
@@ -280,7 +335,7 @@ export default function Home() {
         </a>
         <button
           id="size"
-          aria-label="Larger captions"
+          aria-label="Larger captions and replies"
           aria-pressed={large}
           onClick={() => setLarge(!large)}
         >
@@ -308,55 +363,27 @@ export default function Home() {
           ))}
         </select>
       </header>
-      <main data-practice={practice} className={large ? "large" : ""}>
-        <div className="toolbar">
-          <h1 className="sr-only">Conversation</h1>
-          <button
-            id="listen"
-            title={
-              listening
-                ? "Stop the microphone"
-                : "Caption nearby speech with the microphone"
-            }
-            type="button"
-            hidden={!ready || practice}
-            disabled={speaking}
-            aria-pressed={listening}
-            onClick={listen}
-          >
-            <Microphone />
-            {listening ? "Stop listening" : "Listen for captions"}
-          </button>
-          <Visit
-            onOpen={() => {
-              stop();
-              setPractice(false);
-            }}
-            onShow={(text) => {
-              setVisitDisplay(true);
-              displayReply({ text, mine: true, locale });
-            }}
-          />
-
-          <button
-            type="button"
-            className="help-open"
-            onClick={() => help.current?.showModal()}
-          >
-            Help
-          </button>
-        </div>
+      <main
+        data-reach={reach}
+        data-practice={practice}
+        className={large ? "large" : ""}
+      >
+        <h1 className="sr-only">Conversation</h1>
+        {!reach && toolbar}
         <section ref={thread} id="thread" aria-label="Conversation">
           {practice && (
             <Practice
+              voiceConfig={ready ? voiceConfig : null}
               initial={
-                locale === "ta-IN"
-                  ? latin
-                    ? "ta-Latn"
-                    : "ta-IN"
-                  : latin
-                    ? "hi-Latn"
-                    : "hi-IN"
+                locale === "en-IN"
+                  ? "en-IN"
+                  : locale === "ta-IN"
+                    ? latin
+                      ? "ta-Latn"
+                      : "ta-IN"
+                    : latin
+                      ? "hi-Latn"
+                      : "hi-IN"
               }
               onDraft={(draft, script, prompt) => {
                 const nextLocale =
@@ -487,12 +514,21 @@ export default function Home() {
         </section>
         <div className="voice-row" data-error={!!error}>
           <div id="status" role="status">
+            {listening && micReady && (
+              <span
+                aria-hidden="true"
+                className="mic-indicator"
+                data-sound={sound}
+              >
+                {sound ? "Sound detected" : "Mic on"} ·{" "}
+              </span>
+            )}
             {status}
           </div>
           <button
             id="clear"
             disabled={speaking}
-            hidden={!practice && !log.length && !reply && !error}
+            hidden={listening || (!practice && !log.length && !reply && !error)}
             onClick={() => {
               stop();
               setPractice(false);
@@ -636,6 +672,7 @@ export default function Home() {
             )}
           </div>
         </form>
+        {reach && toolbar}
         <footer>
           {ready
             ? "Voice, photo and writing tools send content to Sarvam."
@@ -648,6 +685,28 @@ export default function Home() {
         aria-label="How to use Awaaz Relay"
       >
         <h2>How to use Awaaz Relay</h2>
+        <fieldset className="comfort">
+          <legend>Reading &amp; reach</legend>
+          <label>
+            <input
+              type="checkbox"
+              checked={reach}
+              onChange={(e) => setReach(e.target.checked)}
+            />
+            One-handed layout
+          </label>
+          <small>
+            Move Listen, Visit notes and Help below the reply buttons.
+          </small>
+          <label>
+            <input
+              type="checkbox"
+              checked={large}
+              onChange={(e) => setLarge(e.target.checked)}
+            />
+            Larger captions and replies
+          </label>
+        </fieldset>
         {!offline && <Install />}
         <p>
           <strong>Voice.</strong> Choose a preset and preview it. To delete a

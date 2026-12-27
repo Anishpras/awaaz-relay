@@ -1,4 +1,5 @@
 "use client";
+import { FamilyDraft } from "./family-draft";
 import { useEffect, useRef, useState } from "react";
 
 type Clip = { url: string; label: string };
@@ -15,14 +16,17 @@ const fields = [
 ] as const;
 
 export function Visit({
+  familyAgent = false,
   onOpen,
   onShow,
 }: {
+  familyAgent?: boolean;
   onOpen: () => void;
   onShow: (text: string) => void;
 }) {
   const opener = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDialogElement>(null);
+  const [opened, setOpened] = useState(false);
   const [notes, setNotes] = useState(["", "", ""]);
   const [clips, setClips] = useState<Clip[]>([]);
   const urls = useRef(new Set<string>());
@@ -50,6 +54,7 @@ export function Visit({
     panel.current?.querySelectorAll("audio").forEach((el) => el.pause());
   }
   function dismiss() {
+    setOpened(false);
     stop();
     pauseClips();
     setConfirm(false);
@@ -80,6 +85,7 @@ export function Visit({
       }
     };
     const leave = () => {
+      setOpened(false);
       clear();
       panel.current?.close();
     };
@@ -186,6 +192,7 @@ export function Visit({
         ref={opener}
         className="visit-open"
         onClick={() => {
+          setOpened(true);
           onOpen();
           panel.current?.showModal();
           if (panel.current) panel.current.scrollTop = 0;
@@ -220,8 +227,8 @@ export function Visit({
           </button>
         </div>
         <p className="visit-info">
-          Done keeps notes and audio in this tab only. Reloading or leaving
-          erases them. No uploads or automatic transcription.
+          Done keeps notes and audio in this tab until you reload or leave.
+          Audio stays here. You can choose to share just your family message.
         </p>
         <small>
           Demo only. Use fictional details. Confirm instructions with your care
@@ -323,6 +330,20 @@ export function Visit({
                 )
               }
             />
+            {opened &&
+              index === 2 &&
+              notes[2]?.trim() &&
+              !recording &&
+              !starting && (
+                <FamilyDraft
+                  key={notes[2]}
+                  text={notes[2]}
+                  enabled={familyAgent}
+                  apply={(text) =>
+                    setNotes((old) => old.map((v, i) => (i === 2 ? text : v)))
+                  }
+                />
+              )}
             {index > 0 && (
               <button
                 type="button"

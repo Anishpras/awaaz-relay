@@ -1,3 +1,4 @@
+import { VoicePractice, type VoiceConfig } from "./voice-practice";
 import { useEffect, useRef, useState } from "react";
 
 const question = {
@@ -26,9 +27,11 @@ type Script = keyof typeof question;
 const scripts = Object.keys(question) as Script[];
 
 export function Practice({
+  voiceConfig,
   onDraft,
   initial,
 }: {
+  voiceConfig?: VoiceConfig | null;
   initial: Script;
   onDraft: (text: string, script: Script, prompt: string) => void;
 }) {
@@ -59,6 +62,7 @@ export function Practice({
         <strong>Sunday at home</strong>
         <span>Recorded Sarvam sample · No microphone</span>
       </div>
+      {voiceConfig && <VoicePractice pause={pause} config={voiceConfig} />}
       <div className="practice-tabs" role="group" aria-label="Sample language">
         {scripts.map((code) => (
           <button

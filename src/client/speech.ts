@@ -91,6 +91,7 @@ export async function capture(
   onCaption: (text: string) => void,
   onError: (message: string) => void,
   dictate?: "native" | "latin",
+  onSound?: (audible: boolean) => void,
 ) {
   const context = new AudioContext({ sampleRate: 16000 });
   let stream: MediaStream | undefined;
@@ -137,5 +138,21 @@ export async function capture(
           onError("Could not transcribe. Start listening again.");
       });
   };
-  context.createMediaStreamSource(stream).connect(mic);
+  const source = context.createMediaStreamSource(stream);
+  source.connect(mic);
+  if (onSound) {
+    const analyser = context.createAnalyser();
+    analyser.fftSize = 2048;
+    source.connect(analyser);
+    const frames = new Float32Array(analyser.fftSize);
+    let last = 0;
+    const timer = setInterval(() => {
+      analyser.getFloatTimeDomainData(frames);
+      if (frames.some((x) => Math.abs(x) > 0.035)) last = Date.now();
+      onSound(Date.now() - last < 500);
+    }, 125);
+    signal.addEventListener("abort", () => clearInterval(timer), {
+      once: true,
+    });
+  }
 }

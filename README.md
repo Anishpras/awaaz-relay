@@ -20,6 +20,14 @@ Quick replies and sample conversations support Hindi, Bengali, Marathi, Tamil, T
 
 Open [/app](https://awaaz-relay-eight.vercel.app/app) and open **Help → Install** for browser-specific instructions. On iPhone, use Safari’s Share menu and Add to Home Screen. Launch once while online. The installed app starts at the conversation. A production service worker caches the public conversation page, icons, manifest and versioned scripts and styles. Text, phrases and full-screen display work offline. Speech, captions, transliteration and photo reading need a connection. The optional name and gender, preset voice, language, script and text-size preferences are saved to local storage. Clearing site data removes the offline copy and preferences.
 
+## Accessibility and family tools
+
+Open **Help → Reading & reach** to move the conversation controls near your thumb or increase text and reply sizes. These choices persist in the browser. Listen and Dictate indicate when sound is detected. Sound detection does not guarantee an accurate transcript.
+
+**Live family practice with Sarvam Voice Agents** is available under **Try a practice call → Practice with a voice agent**. A family member can rehearse a short question like “Should I bring a sweater?” and get spoken feedback with captions. Use fictional details. The microphone starts only after consent. Sarvam may retain audio and transcripts. Press **End practice** to stop. This browser exercise does not dial a phone number.
+
+See [agent setup and privacy](AGENT-SETUP.md) for the Cowork message handoff and optional Voice Agents and Managed Agents workflows.
+
 ## Visit notes · fictional demo
 
 Open [Visit notes](https://awaaz-relay-eight.vercel.app/app#visit) to keep a temporary note, prepare a message for the care team and show family a separate update. Each display contains only the chosen field. Done returns to the conversation and retains notes in the tab. Erase visit notes clears all three fields and clips. Reloading, navigating away, or closing the app can lose the entire visit.
@@ -30,7 +38,7 @@ This prototype is for fictional data. It has not been assessed for HIPAA complia
 
 ## Try the recorded demo
 
-With Hindi or Tamil selected and the composer empty, press **Try a recorded conversation**. Play Papa’s question, switch among Hindi, Hinglish, English and Tamil, then choose **Preview a reply · Yes**. If you can’t promise a visit, choose **I’m not sure · Edit reply** instead. Papa’s question stays in view while you edit your answer. Nothing is spoken automatically. Play the recorded answer or select **Edit this reply** to change it and use **Show text**. The sample pairs previously generated Bulbul audio with fixed captions and translations. It needs no key or live microphone. Edited text never plays through the sample recording.
+With Hindi, English or Tamil selected and the composer empty, press **Try a practice call**. Play Papa’s question, switch among Hindi, Hinglish, English and Tamil, then choose **Preview a reply · Yes**. If you can’t promise a visit, choose **I’m not sure · Edit reply** instead. Papa’s question stays in view while you edit your answer. Nothing is spoken automatically. Play the recorded answer or select **Edit this reply** to change it and use **Show text**. The sample pairs previously generated Bulbul audio with fixed captions and translations. It needs no key or live microphone. Edited text never plays through the sample recording.
 
 **Tamil audio** switches both clips to pre-generated [Sarvam Content Studio dubs](https://docs.sarvam.ai/creative/api/dubbing/overview) with reviewed Tamil captions. English and Hinglish keep the original Hindi audio. Dubbing runs only when the maintainer prepares sample assets. The browser never submits user audio to this service.
 

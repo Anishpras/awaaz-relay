@@ -74,7 +74,7 @@ export function configuredKey(request: Request) {
     return process.env.SARVAM_API_KEY?.trim() || undefined;
 }
 
-async function readBody(request: Request, max: number) {
+export async function readBody(request: Request, max: number) {
   const reader = request.body?.getReader();
   if (!reader) return new Uint8Array(0);
   const bytes = new Uint8Array(max);

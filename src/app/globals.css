@@ -1661,3 +1661,186 @@ main[data-practice] .actions #speak {
     font-size: 14px;
   }
 }
+
+/* Reading and one-handed use */
+.comfort {
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 8px 16px;
+  min-inline-size: 0;
+  flex: none;
+}
+.comfort legend {
+  font-weight: 700;
+}
+.comfort label,
+.rehearsal label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 46px;
+}
+.comfort input,
+.rehearsal input,
+.family-draft input {
+  accent-color: var(--rust);
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+main[data-reach="true"] .toolbar {
+  padding: 6px 0 2px;
+  border-bottom: none;
+}
+main[data-reach="true"] .toolbar button:not([hidden]) {
+  min-height: 48px;
+}
+main[data-reach="true"] .toolbar #listen {
+  flex: 1;
+}
+main[data-reach="true"] .toolbar .help-open {
+  min-width: 46px;
+}
+main.large #reply {
+  font-size: clamp(24px, 4vw, 32px);
+  line-height: 1.35;
+  height: 3.8em;
+}
+main.large #phrases {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+main.large #phrases button {
+  font-size: 20px;
+  min-height: 52px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+main.large .actions button {
+  font-size: 19px;
+  padding-inline: 6px;
+}
+main.large .visit-field textarea,
+main.large .card-open {
+  font-size: 22px;
+}
+main.large article,
+.rehearsal p,
+.family-draft blockquote {
+  overflow-wrap: anywhere;
+}
+.mic-indicator {
+  color: var(--rust);
+}
+.mic-indicator[data-sound="true"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.voice-row:has(.mic-indicator) {
+  flex-wrap: wrap;
+}
+.family-draft {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 10px;
+  background: #fffaf1;
+  border-radius: 10px;
+}
+.family-draft[open] {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 12px;
+}
+.family-draft blockquote {
+  margin: 0;
+  padding: 10px;
+  border-left: 3px solid var(--rust);
+  white-space: pre-line;
+}
+.family-draft a {
+  color: var(--rust);
+  padding: 10px 0;
+  display: inline-block;
+}
+.visit-field {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.practice-live {
+  margin: 12px 0;
+  width: 100%;
+  min-height: 48px;
+}
+.rehearsal [role="log"] {
+  overflow-y: auto;
+  max-height: 32dvh;
+}
+.rehearsal .record-stop {
+  position: sticky;
+  bottom: 0;
+}
+.rehearsal button,
+.rehearsal label {
+  flex-shrink: 0;
+}
+@media (max-width: 500px) {
+  main.large #phrases {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  main.large[data-practice="true"] #phrases {
+    display: none;
+  }
+}
+.family-draft .handoff {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.family-draft .handoff a {
+  font-weight: 600;
+}
+.family-draft .consent {
+  align-items: flex-start;
+}
+.family-draft textarea[readonly] {
+  font-size: 16px;
+}
+.family-draft small:empty {
+  display: none;
+}
+.family-draft .handoff button {
+  min-height: 48px;
+}
+.rehearsal button:disabled {
+  background: #e7e7ed;
+  color: #555567;
+}
+main.large .rehearsal p {
+  font-size: 20px;
+}
+main[data-reach="true"] > .toolbar {
+  position: sticky;
+  bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--paper);
+  z-index: 1;
+}
+@media (max-height: 620px) and (max-width: 500px) {
+  main.large #phrases {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow: auto;
+  }
+  main.large #phrases button {
+    white-space: nowrap;
+    font-size: 18px;
+  }
+  main[data-reach="true"].large #reply {
+    height: 2.85em;
+  }
+  main.large .voice-row #status {
+    font-size: 13px;
+  }
+}

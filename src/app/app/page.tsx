@@ -1,5 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { Profile } from "../../client/profile";
+import { initial, readProfile, profileKey, voices } from "../../lib/profile";
 import { Visit } from "../../client/visit";
 import { Install } from "../../client/install";
 import { preferenceKey, readPreferences } from "../../lib/preferences";
@@ -30,6 +32,19 @@ type Line = {
 export default function Home() {
   const [visitDisplay, setVisitDisplay] = useState(false);
   const [offline, setOffline] = useState(false);
+  const [profile, setProfile] = useState(initial);
+  const [sampleVoice, setSampleVoice] = useState<Blob | null>(null);
+  const [setup, setSetup] = useState<"first" | "edit" | null>(null);
+  function saveProfile(next: typeof initial, clip: Blob | null) {
+    setProfile(next);
+    setSampleVoice(clip);
+    setSetup(null);
+    try {
+      localStorage.setItem(profileKey, JSON.stringify(next));
+    } catch {
+      setError("Profile is temporary because browser storage is unavailable.");
+    }
+  }
   const [loaded, setLoaded] = useState(false);
   const [practice, setPractice] = useState(false);
   const [locale, setLocale] = useState<Locale>("hi-IN");
@@ -70,6 +85,12 @@ export default function Home() {
     } catch {
       /* Storage may be blocked. */
     }
+    let savedProfile = null;
+    try {
+      savedProfile = readProfile(localStorage.getItem(profileKey));
+    } catch {}
+    if (savedProfile) setProfile(savedProfile);
+    else if (location.hash !== "#visit") setSetup("first");
     setLoaded(true);
   }, []);
   useEffect(() => {
@@ -197,6 +218,7 @@ export default function Home() {
         reply.trim(),
         locale,
         AbortSignal.any([controller.signal, AbortSignal.timeout(90000)]),
+        sampleVoice ?? profile.voice,
       );
       if (!controller.signal.aborted) {
         append(reply.trim(), true);
@@ -204,7 +226,11 @@ export default function Home() {
       }
     } catch {
       if (!controller.signal.aborted)
-        setError("Voice unavailable. Try Show text.");
+        setError(
+          sampleVoice
+            ? "Clone unavailable. Tap Voice to remove the recording and choose a preset, or use Show text."
+            : "Voice unavailable. Try Show text.",
+        );
     } finally {
       if (active.current === controller) {
         active.current = null;
@@ -231,6 +257,16 @@ export default function Home() {
                   : "Sarvam unavailable · You can still use Show text");
   return (
     <>
+      {setup && (
+        <Profile
+          first={setup === "first"}
+          profile={profile}
+          sample={sampleVoice}
+          locale={locale}
+          close={() => setSetup(null)}
+          save={saveProfile}
+        />
+      )}
       <header>
         <a className="brand" href={offline ? undefined : "/"}>
           <Wave />
@@ -348,7 +384,9 @@ export default function Home() {
                   ? "Listening…"
                   : reply
                     ? "Ready to reply?"
-                    : "“Will you come home tomorrow?”"}
+                    : profile.name
+                      ? "Hi, " + profile.name
+                      : "“Will you come home tomorrow?”"}
               </h2>
               <p>
                 {listening
@@ -360,7 +398,7 @@ export default function Home() {
                         ". Use Convert to check the spelling first."
                       : "Show text fills the screen with just your reply."
                     : ready
-                      ? "Keep your call on speaker on a second phone. Tap Listen for captions or type here and tap Speak."
+                      ? "Ask first. Tap Listen to caption the other person through this microphone. For calls, put a second phone on speaker."
                       : "Type a reply to play it aloud or show it in large text."}
               </p>
               {!reply && !listening && !offline && (
@@ -443,6 +481,15 @@ export default function Home() {
           <div id="status" role="status">
             {status}
           </div>
+          <button
+            className="pick"
+            onClick={() => {
+              stop();
+              setSetup("edit");
+            }}
+          >
+            Voice · {sampleVoice ? "Mine" : voices[profile.voice].split(" ")[0]}
+          </button>
         </div>
         <div className="input-tools">
           {locale !== "en-IN" && empty && (
@@ -544,6 +591,11 @@ export default function Home() {
           <div className="actions">
             <button
               id="listen"
+              title={
+                listening
+                  ? "Stop the microphone"
+                  : "Caption nearby speech with the microphone"
+              }
               type="button"
               hidden={!ready}
               disabled={speaking}
@@ -590,9 +642,16 @@ export default function Home() {
       >
         <h2>How to use Awaaz Relay</h2>
         <p>
+          <strong>Voice.</strong> Choose a preset and preview it. To delete a
+          personal sample, open Voice and tap Remove my recording or reload.{" "}
+          <a href="/demo#tour" target="_blank" rel="noreferrer">
+            Watch the feature guides
+          </a>
+        </p>
+        <p>
           <strong>Offline.</strong> Choose a phrase or type a reply and tap Show
-          text. Your language, script and caption size are saved on this device.
-          Messages aren’t saved.
+          text. Your profile, language, script and caption size are saved on
+          this device. Messages aren’t saved.
         </p>
         <p>
           <strong>Visit notes.</strong> Write down a conversation and prepare

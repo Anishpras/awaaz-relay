@@ -1,3 +1,4 @@
+import { Tour } from "../client/tour";
 import { Install } from "../client/install";
 import Link from "next/link";
 import { SiteNav } from "./site-nav";
@@ -22,8 +23,9 @@ export default function Landing() {
             </p>
             <p>
               Keep the call on speaker. On a{" "}
-              <strong>second phone or laptop</strong>, Awaaz Relay can caption
-              what he says and read your typed reply aloud.
+              <strong>second phone or laptop</strong>, ask Papa’s permission and
+              tap <strong>Listen</strong> to see his words. Type your answer and
+              tap <strong>Speak</strong> to read it aloud.
             </p>
             <p>
               In person, show large text or use{" "}
@@ -34,7 +36,7 @@ export default function Landing() {
               <Link className="cta" href="/demo">
                 Hear a sample call
               </Link>
-              <a href="#how">How it works ↓</a>
+              <a href="#tour">Watch how Listen works ↓</a>
             </div>
           </div>
           <Scene
@@ -123,6 +125,22 @@ export default function Landing() {
             </p>
           </div>
         </section>
+        <aside className={styles.note}>
+          <strong>Our mission</strong>
+          <p>
+            When speaking is hard, you should still get to answer for yourself.
+            We built Awaaz Relay for people resting their voice after surgery,
+            living with speech difficulties or talking across languages. A
+            family call can be as simple as hearing a question, taking your time
+            and answering in your own words.
+          </p>
+          <p>
+            <b>Listen</b> captions the person beside you or on speakerphone.{" "}
+            <b>Dictate</b> takes down your own words. <b>Speak</b> reads your
+            reply aloud in the voice you choose.
+          </p>
+        </aside>
+        <Tour />
         <aside className={styles.note}>
           <strong>About this story</strong>
           <p>

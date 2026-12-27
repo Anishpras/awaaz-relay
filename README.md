@@ -18,7 +18,7 @@ Quick replies and sample conversations support Hindi, Bengali, Marathi, Tamil, T
 
 ## Install and use offline
 
-Open [/app](https://awaaz-relay-eight.vercel.app/app) and tap **Install** for browser-specific instructions. On iPhone, use Safari’s Share menu and Add to Home Screen. Launch once while online. The installed app starts at the conversation. A production service worker caches the public conversation page, icons, manifest and versioned scripts and styles. Text, phrases and full-screen display work offline. Speech, captions, transliteration and photo reading need a connection. Only the language, script and text-size preferences are saved to local storage. Clearing site data removes the offline copy and preferences.
+Open [/app](https://awaaz-relay-eight.vercel.app/app) and tap **Install** for browser-specific instructions. On iPhone, use Safari’s Share menu and Add to Home Screen. Launch once while online. The installed app starts at the conversation. A production service worker caches the public conversation page, icons, manifest and versioned scripts and styles. Text, phrases and full-screen display work offline. Speech, captions, transliteration and photo reading need a connection. The optional name and gender, preset voice, language, script and text-size preferences are saved to local storage. Clearing site data removes the offline copy and preferences.
 
 ## Visit notes · fictional demo
 
@@ -108,7 +108,7 @@ Translation and drafting send the selected caption (up to 400 characters) and la
 
 Local development and production scripts bind to loopback. The public app checks /api/status for live mode. Text displayed with **Show text** stays in the tab. When a Sarvam key is configured, voice features send microphone phrases to [Saaras](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) and typed speech requests to [Bulbul](https://docs.sarvam.ai/api-reference/text-to-speech/convert) through the app server. These requests can consume credits. The app does not save recordings or transcripts to disk. Voice, script conversion, note processing and caption actions send the selected content to Sarvam and may use credits. Only upload content you have permission to share. **Clear** removes the conversation and draft. Stopping capture cancels pending captions, including the current unfinished phrase.
 
-Captions use 16 kHz mono WAV segments after about half a second of quiet or eight seconds of speech. Background noise can affect the pause detector. The app uses a stock voice. There is no phone connection or voice cloning in this version.
+Captions use 16 kHz mono WAV segments after about half a second of quiet or eight seconds of speech. Background noise can affect the pause detector. Voice lets you preview preset voices or opt into a session-only AI clone of your own voice. The microphone records 12 seconds locally. Preview and each cloned reply send the reference and text to Sarvam /voices/clone. No voice ID is created. Remove the sample or reload to clear it locally. There is no direct phone connection.
 
 ## Verification
 

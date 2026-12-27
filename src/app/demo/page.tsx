@@ -1,3 +1,4 @@
+import { Tour } from "../../client/tour";
 import { SiteNav } from "../site-nav";
 import { Exchange } from "./exchange";
 import Link from "next/link";
@@ -35,6 +36,7 @@ export default function Demo() {
           </div>
           <Exchange />
         </section>
+        <Tour />
         <section className="evidence">
           <h2>See the live caption test.</h2>
           <p>

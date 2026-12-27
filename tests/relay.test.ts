@@ -328,3 +328,66 @@ test("rejects non-image notes and unconfigured tools before sending", async () =
   for (const op of ["document", "dictate", "script", "simplify"] as const)
     assert.equal((await relay(request("test"), op, "")).status, 503);
 });
+
+test("preset speech uses an allowlisted voice and ignores profile fields", async () => {
+  const r = await relay(
+    request("hello", {
+      "x-speaker": "priya",
+      "x-name": "Mira",
+      "x-gender": "Male",
+    }),
+    "speak",
+    "key",
+    async (_, init) => {
+      assert.deepEqual(JSON.parse(String(init.body)), {
+        model: "bulbul:v3",
+        speaker: "priya",
+        language_code: "hi-IN",
+        text: "hello",
+      });
+      return Response.json({ audios: ["audio"] });
+    },
+  );
+  assert.equal(r.status, 200);
+  assert.equal(
+    (
+      await relay(
+        request("hello", { "x-speaker": "constructor" }),
+        "speak",
+        "key",
+        async () => assert.fail(),
+      )
+    ).status,
+    400,
+  );
+});
+
+test("cloning requires consent and a bounded mono WAV, never a saved voice ID", async () => {
+  function form(consent: boolean, length = 192000) {
+    const f = new FormData();
+    f.set("text", "Hello");
+    f.set(
+      "sample",
+      new Blob([wav(new Float32Array(length))], { type: "audio/wav" }),
+      "demo.wav",
+    );
+    if (consent) f.set("consent", "own-voice");
+    return request(f);
+  }
+  for (const req of [form(false), form(true, 1500), form(true, 242000)])
+    assert.equal(
+      (await relay(req, "clone", "key", async () => assert.fail())).status,
+      400,
+    );
+  const res = await relay(form(true), "clone", "key", async (url, opts) => {
+    assert.equal(url, "https://api.sarvam.ai/voices/clone");
+    assert(opts.body instanceof FormData);
+    assert.deepEqual(
+      [...opts.body.keys()],
+      ["text", "language_code", "ref_audio"],
+    );
+    return Response.json({ audio_b64: "generated" });
+  });
+  assert.deepEqual(await res.json(), { value: "generated" });
+  assert.equal(res.headers.get("cache-control"), "no-store");
+});

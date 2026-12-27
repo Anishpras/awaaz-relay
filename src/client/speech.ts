@@ -1,3 +1,4 @@
+import type { Voice } from "../lib/profile";
 import { wav } from "../lib/audio";
 import {
   needsConversion,
@@ -8,15 +9,20 @@ import {
 } from "../lib/languages";
 
 async function request(
-  path: "script" | "speak" | "listen" | "dictate",
+  path: "clone" | "script" | "speak" | "listen" | "dictate",
   language: Locale,
-  body: string | ArrayBuffer,
+  body: string | ArrayBuffer | FormData,
   signal: AbortSignal,
   script = "native",
+  speaker?: Voice,
 ) {
   const response = await fetch("/api/" + path, {
     method: "POST",
-    headers: { "X-Language": language, "X-Script": script },
+    headers: {
+      "X-Language": language,
+      "X-Script": script,
+      ...(speaker ? { "X-Speaker": speaker } : {}),
+    },
     signal,
     body,
   });
@@ -37,6 +43,7 @@ export async function speak(
   text: string,
   language: Locale,
   signal: AbortSignal,
+  voice: Voice | Blob = "shubh",
 ) {
   if (needsConversion(text, language)) {
     const index = romanPhrases[language].findIndex(
@@ -49,7 +56,16 @@ export async function speak(
       throw new Error("Could not convert reply");
     text = native;
   }
-  const audio = await request("speak", language, text, signal);
+  let audio: string;
+  if (typeof voice === "string")
+    audio = await request("speak", language, text, signal, "native", voice);
+  else {
+    const form = new FormData();
+    form.set("text", text);
+    form.set("sample", voice, "sample.wav");
+    form.set("consent", "own-voice");
+    audio = await request("clone", language, form, signal);
+  }
   signal.throwIfAborted();
   const playback = new Audio("data:audio/wav;base64," + audio);
   let cancel: () => void = () => {};

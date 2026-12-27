@@ -1,3 +1,4 @@
+import { isVoice } from "../lib/profile";
 import { admit, allowedOrigin } from "./access";
 import { parseNote } from "./note";
 import { isLocale } from "../lib/languages";
@@ -8,6 +9,7 @@ const routes = {
   simplify: "v2/chat/completions",
   document: "doc-ai/v1/job/parse",
   listen: "speech-to-text",
+  clone: "voices/clone",
   speak: "text-to-speech",
   translate: "translate",
   review: "v2/systemone",
@@ -24,6 +26,8 @@ function responseValue(operation: Operation, result: unknown): unknown {
       return "transliterated_text" in result && result.transliterated_text;
     case "listen":
       return "transcript" in result && result.transcript;
+    case "clone":
+      return "audio_b64" in result && result.audio_b64;
     case "speak":
       return (
         "audios" in result && Array.isArray(result.audios) && result.audios[0]
@@ -101,7 +105,10 @@ export async function relay(
   if (!isLocale(language_code)) return fail(400, "Unsupported language.");
   if (
     origin.startsWith("https:") &&
-    !admit(request, operation === "document" ? 10 : 1)
+    !admit(
+      request,
+      operation === "document" ? 10 : operation === "clone" ? 5 : 1,
+    )
   ) {
     return Response.json(
       { error: "Please pause and try again in a minute." },
@@ -115,14 +122,57 @@ export async function relay(
   try {
     const data = await readBody(
       request,
-      operation === "document" ? 3000000 : listen ? 270000 : 2000,
+      operation === "clone"
+        ? 490000
+        : operation === "document"
+          ? 3000000
+          : listen
+            ? 270000
+            : 2000,
     );
     if (!data) return fail(413, "Request too large.");
     if (operation === "document")
       return await parseNote(data, language_code, key, request.signal);
     const headers: Record<string, string> = { "api-subscription-key": key };
     let body: FormData | string;
-    if (listen) {
+    if (operation === "clone") {
+      const form = await new Response(data, {
+        headers: { "Content-Type": request.headers.get("content-type") ?? "" },
+      })
+        .formData()
+        .catch(() => null);
+      const text = form?.get("text"),
+        file = form?.get("sample");
+      if (
+        form?.get("consent") !== "own-voice" ||
+        typeof text !== "string" ||
+        !text.trim() ||
+        text.length > 400 ||
+        !(file instanceof Blob) ||
+        file.size < 320044 ||
+        file.size > 480044
+      )
+        return fail(
+          400,
+          "Confirm consent and record your own voice for 12 seconds.",
+        );
+      const header = new DataView(await file.slice(0, 44).arrayBuffer());
+      if (
+        header.getUint32(0) !== 0x52494646 ||
+        header.getUint32(8) !== 0x57415645 ||
+        header.getUint16(20, true) !== 1 ||
+        header.getUint16(22, true) !== 1 ||
+        header.getUint32(24, true) !== 16000 ||
+        header.getUint16(34, true) !== 16 ||
+        header.getUint32(36) !== 0x64617461 ||
+        header.getUint32(40, true) !== file.size - 44
+      )
+        return fail(400, "Unsupported recording.");
+      body = new FormData();
+      body.set("text", text);
+      body.set("language_code", language_code);
+      body.set("ref_audio", file, "sample.wav");
+    } else if (listen) {
       const ascii = new TextDecoder();
       if (
         data.length <= 44 ||
@@ -198,9 +248,11 @@ export async function relay(
           max_tokens: 120,
         });
       } else {
+        const speaker = request.headers.get("x-speaker") ?? "shubh";
+        if (!isVoice(speaker)) return fail(400, "Unknown voice.");
         body = JSON.stringify({
           model: "bulbul:v3",
-          speaker: "shubh",
+          speaker,
           language_code,
           text,
         });
@@ -211,7 +263,10 @@ export async function relay(
       redirect: "error",
       headers,
       body,
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(15000)]),
+      signal: AbortSignal.any([
+        request.signal,
+        AbortSignal.timeout(operation === "clone" ? 45000 : 15000),
+      ]),
     });
     if (!response.ok)
       return fail(

@@ -98,9 +98,10 @@ export default function Landing() {
           <strong>About this story</strong>
           <p>
             This illustrated family conversation uses recorded Sarvam voices. In
-            the public app, typed replies use voices installed on your device.
-            Awaaz Relay doesn’t place calls. If you’re in the same room, you can
-            also show your reply in large text.
+            the app, Speak sends your reply to Sarvam in live mode. Choose
+            device voice to use installed voices instead. Awaaz Relay doesn’t
+            place calls. If you’re in the same room, you can also show your
+            reply in large text.
           </p>
           <Link href="/demo">Hear the Hindi and Tamil demo →</Link>
         </aside>

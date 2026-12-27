@@ -40,7 +40,8 @@ export default function Demo() {
           <p>
             In this 15-second recording, Saaras captions a synthetic microphone
             question. A typed Hinglish reply is converted to Hindi and read by
-            Bulbul. This runs on a locally configured server.
+            Bulbul. Open the app in Sarvam live mode to try it with your own
+            words.
           </p>
           <a href="/checkpoint-2.mp4">Play screen recording →</a>
         </section>

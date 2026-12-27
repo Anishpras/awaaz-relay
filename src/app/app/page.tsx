@@ -28,7 +28,9 @@ export default function Home() {
   const [selected, setSelected] = useState<Line | null>(null);
   const [flipped, setFlipped] = useState(false);
   const [large, setLarge] = useState(false);
-  const [ready, setReady] = useState(false);
+  const [available, setAvailable] = useState(false);
+  const [deviceOnly, setDeviceOnly] = useState(false);
+  const ready = available && !deviceOnly;
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [log, setLog] = useState<Line[]>([]);
   const [reply, setReply] = useState("");
@@ -44,8 +46,7 @@ export default function Home() {
   const [roman, setRoman] = useState(true);
   const latin = locale === "hi-IN" && roman;
   const items = latin ? hinglish : phrases[locale];
-  const canPractice =
-    !ready && (locale === "hi-IN" || locale === "ta-IN") && !reply;
+  const canPractice = (locale === "hi-IN" || locale === "ta-IN") && !reply;
   const empty = !reply.trim();
   function stop() {
     active.current?.abort();
@@ -58,12 +59,13 @@ export default function Home() {
     refresh();
     synth?.addEventListener("voiceschanged", refresh);
     const abort = new AbortController();
-    if (["localhost", "127.0.0.1"].includes(location.hostname)) {
-      fetch("/api/status", { signal: abort.signal })
-        .then((r) => r.json())
-        .then((result) => setReady(result?.ready === true))
-        .catch(() => {});
-    }
+
+    fetch("/api/status", { signal: abort.signal, cache: "no-store" })
+      .then((r) => r.json())
+      .then((result) => {
+        if (!abort.signal.aborted) setAvailable(result?.ready === true);
+      })
+      .catch(() => {});
     const hide = () => {
       if (document.hidden) stop();
     };
@@ -158,7 +160,7 @@ export default function Home() {
           : sample
             ? "Sample conversation"
             : ready
-              ? "Sarvam · Microphone off"
+              ? "Sarvam live · Microphone off"
               : voice
                 ? "Device voice · " + voice.name
                 : "No local voice for this language · Use Show text");
@@ -350,6 +352,18 @@ export default function Home() {
           {status}
         </div>
         <div className="input-tools">
+          {available && (
+            <button
+              type="button"
+              disabled={mode !== "idle"}
+              onClick={() => {
+                setDeviceOnly(!deviceOnly);
+                setError("");
+              }}
+            >
+              {ready ? "Use device voice" : "Use Sarvam"}
+            </button>
+          )}
           {locale === "hi-IN" && (
             <div
               className="scripts"
@@ -479,8 +493,8 @@ export default function Home() {
         </form>
         <footer>
           {ready
-            ? "Get consent first. Voice, note and writing tools send selected content to Sarvam."
-            : "Device mode · Replies stay in this tab and use installed voices only. Live captions require the Sarvam server."}
+            ? "Sarvam live · Ask permission before listening. Speech, notes and writing tools send selected content to Sarvam."
+            : "Device mode · Speak uses installed voices. Show text stays in this tab."}
         </footer>
       </main>
       <dialog

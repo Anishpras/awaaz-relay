@@ -1,3 +1,4 @@
+import { admit, allowedOrigin } from "./access";
 import { parseNote } from "./note";
 import { isLocale } from "../lib/languages";
 
@@ -55,6 +56,7 @@ type Transport = (
   url: string,
   options: {
     method: "POST";
+    redirect: "error";
     headers: Record<string, string>;
     body: string | FormData;
     signal: AbortSignal;
@@ -64,14 +66,8 @@ const fail = (status: number, error: string) =>
   Response.json({ error }, { status });
 
 export function configuredKey(request: Request) {
-  const host = request.headers.get("host");
-  if (
-    !host ||
-    !/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ||
-    process.env.VERCEL
-  )
-    return;
-  return process.env.SARVAM_API_KEY;
+  if (allowedOrigin(request))
+    return process.env.SARVAM_API_KEY?.trim() || undefined;
 }
 
 async function readBody(request: Request, max: number) {
@@ -97,12 +93,24 @@ export async function relay(
   key = configuredKey(request),
   send: Transport = fetch,
 ) {
-  const host = request.headers.get("host");
-  if (!host || request.headers.get("origin") !== "http://" + host)
+  const origin = allowedOrigin(request);
+  if (!origin || request.headers.get("origin") !== origin)
     return fail(403, "Invalid origin.");
   if (!key) return fail(503, "Voice server unavailable.");
   const language_code = request.headers.get("x-language");
   if (!isLocale(language_code)) return fail(400, "Unsupported language.");
+  if (
+    origin.startsWith("https:") &&
+    !admit(request, operation === "document" ? 10 : 1)
+  ) {
+    return Response.json(
+      { error: "Please pause and try again in a minute." },
+      {
+        status: 429,
+        headers: { "Retry-After": "60", "Cache-Control": "no-store" },
+      },
+    );
+  }
   const listen = operation === "listen" || operation === "dictate";
   try {
     const data = await readBody(
@@ -199,6 +207,7 @@ export async function relay(
     }
     const response = await send("https://api.sarvam.ai/" + routes[operation], {
       method: "POST",
+      redirect: "error",
       headers,
       body,
       signal: AbortSignal.any([request.signal, AbortSignal.timeout(15000)]),

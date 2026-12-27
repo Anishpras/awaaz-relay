@@ -1855,3 +1855,54 @@ main[data-reach="true"] > .toolbar {
     font-size: 13px;
   }
 }
+.demoIntro,
+.demoSteps {
+  display: grid;
+  gap: clamp(24px, 4vw, 64px);
+  padding: clamp(32px, 5vw, 80px) 0;
+}
+.demoIntro {
+  grid-template-columns: 2fr 3fr;
+  align-items: center;
+}
+.demoIntro figure {
+  margin: 0;
+  min-width: 0;
+}
+.demoIntro video {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: var(--ink);
+  border-radius: 14px;
+}
+.demoIntro figcaption {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #504c52;
+}
+.demoSteps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-block: 1px solid #c6b9a7;
+}
+.demoSteps strong {
+  font:
+    700 18px Georgia,
+    serif;
+}
+.demoSteps a {
+  color: var(--rust);
+  font-weight: 700;
+}
+.story .demoSteps p {
+  font-size: 17px;
+}
+@media (max-width: 850px) {
+  .demoIntro,
+  .demoSteps {
+    grid-template-columns: 1fr;
+  }
+  .demoIntro {
+    gap: 10px;
+  }
+}

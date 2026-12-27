@@ -27,11 +27,26 @@ const chapters = [
     "Write down what you heard and what to ask next. Show just one family update. Optional room audio needs everyone’s permission and stays in this tab. Use fictional details in this prototype.",
   ],
   [
+    "cowork",
+    "Review a family update",
+    "In Visit notes, enter a fictional family message. Cowork sees just that message. Review the suggestion, keep your original or undo the change.",
+  ],
+  [
+    "rehearse",
+    "Practise as a family member",
+    "Choose Try a practice call, then Practice with a voice agent. Use fictional details. With consent, the browser streams your microphone to Sarvam for up to two minutes.",
+  ],
+  [
+    "reach",
+    "Use one hand",
+    "Open Help to move controls closer to your thumb and enlarge the text. These choices stay in this browser.",
+  ],
+  [
     "offline",
     "Show text offline",
     "Open Help and choose Install while online, then open the app once. Even without a connection, enlarge the text, choose a phrase and show your reply full screen.",
   ],
-];
+] as const;
 export function Tour() {
   const [index, choose] = useState(0);
   const [id, title, description] = chapters[index]!;
@@ -59,9 +74,20 @@ export function Tour() {
           preload="none"
           poster={"/tour/" + id + ".jpg"}
           src={"/tour/" + id + ".mp4"}
-        />
+        >
+          {["cowork", "rehearse", "reach"].includes(id) && (
+            <track
+              kind="captions"
+              label="English"
+              srcLang="en"
+              src={"/tour/" + id + ".vtt"}
+            />
+          )}
+        </video>
         <p>{description}</p>
-        <a href="/app">Try it in the app →</a>
+        <a href={id === "visit" || id === "cowork" ? "/app#visit" : "/app"}>
+          Try it in the app →
+        </a>
       </div>
     </section>
   );

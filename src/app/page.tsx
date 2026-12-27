@@ -34,7 +34,7 @@ export default function Landing() {
             </p>
             <div className="storyActions">
               <Link className="cta" href="/demo">
-                Hear a sample call
+                Watch the story · 1:58
               </Link>
               <a href="#tour">Watch how Listen works ↓</a>
             </div>
@@ -115,6 +115,10 @@ export default function Landing() {
               Visit notes stay in this tab until you erase them, reload or
               leave. Try the demo with fictional details.
             </p>
+            <p>
+              Ask Sarvam Cowork to shorten just the family message. Compare the
+              two versions, keep your own or undo the edit.
+            </p>
             <Link href="/app#visit">Try visit notes →</Link>
           </div>
           <div className={styles.letter}>
@@ -126,7 +130,7 @@ export default function Landing() {
           </div>
         </section>
         <aside className={styles.note}>
-          <strong>Our mission</strong>
+          <strong>Our mission · Your words. Your timing.</strong>
           <p>
             When speaking is hard, you should still get to answer for yourself.
             We built Awaaz Relay for people resting their voice after surgery,
@@ -140,6 +144,30 @@ export default function Landing() {
             reply aloud in the voice you choose.
           </p>
         </aside>
+        <section className={styles.chapter}>
+          <div className={styles.copy}>
+            <span className={styles.label}>05 / Papa’s turn</span>
+            <h2>
+              Ask once.
+              <br />
+              <em>Give it time.</em>
+            </h2>
+            <p>
+              Silence can make a parent nervous. While Anish types, Papa might
+              ask three more questions. A browser practice call with a Sarvam
+              voice agent helps him try one question and wait.
+            </p>
+            <p>
+              Choose Try a practice call, then Practice with a voice agent. Use
+              fictional details. It’s a rehearsal with AI.
+            </p>
+            <Link href="/app">Practise a family call →</Link>
+          </div>
+          <div className={styles.letter}>
+            <span>Papa · Practice question</span>
+            <p>“Should I bring your blue sweater?”</p>
+          </div>
+        </section>
         <Tour />
         <aside className={styles.note}>
           <strong>About this story</strong>

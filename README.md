@@ -1,8 +1,12 @@
 # Awaaz Relay
 
-**Call Family More** · You’re resting your voice after surgery and Papa calls. With his call on speaker, type a reply on a second device and play it aloud. If you’re together, show just that reply in large text.
+**Your words. Your timing.** Papa wants to know whether to make tea for two. You’re resting your voice after surgery, and you don’t know yet. We built Awaaz Relay so you can say “maybe” without someone else turning it into a yes.
 
-[Start here](https://awaaz-relay-eight.vercel.app/) · [Hear the Hindi and Tamil demo](https://awaaz-relay-eight.vercel.app/demo) · [Open the app](https://awaaz-relay-eight.vercel.app/app)
+[Watch the 1:58 hackathon demo](https://awaaz-relay-eight.vercel.app/demo.mp4) · [Play with English captions](https://awaaz-relay-eight.vercel.app/demo) · [Browse nine feature guides](https://awaaz-relay-eight.vercel.app/demo#tour)
+
+With permission, put a call on speaker. On a second device, tap Listen, read the caption and type a reply. Review it before tapping Speak. In person, turn the screen to show only your answer. Families can practise asking one question at a time, and a person recovering can prepare one update for visitors without showing private notes.
+
+[Start here](https://awaaz-relay-eight.vercel.app/) · [Watch the story and try Hindi or Tamil](https://awaaz-relay-eight.vercel.app/demo) · [Open the app](https://awaaz-relay-eight.vercel.app/app)
 
 [Watch a 15-second screen recording](https://awaaz-relay-eight.vercel.app/checkpoint-2.mp4) of a synthetic microphone question, live Saaras captions, Hinglish conversion and a reviewed Bulbul reply.
 
@@ -60,7 +64,7 @@ Conversion changes the script, not the meaning or language. Spelling, names and 
 
 With Hindi selected, **Hinglish** starts with Roman shortcuts such as “Ek minute”. Switch to **हिन्दी** for “एक मिनट”. You can type either script at any time. Changing shortcuts preserves your draft.
 
-In Sarvam live mode, try typing “Haan, kal subah milte hain.” Choose **Convert to Hindi**, review “हाँ, कल सुबह मिलते हैं।” and press **Use text** before **Speak**. **Convert to Hinglish** converts back. **Read in Hinglish** below a Hindi caption changes the script, while **Translate** changes the language. Both use Sarvam’s [text APIs](https://docs.sarvam.ai/api-reference/text/transliterate-text). Mixed names and spellings can need correction.
+While online, try typing “Haan, kal subah milte hain.” Choose **Convert to Hindi**, review “हाँ, कल सुबह मिलते हैं।” and press **Use text** before **Speak**. **Convert to Hinglish** converts back. **Read in Hinglish** below a Hindi caption changes the script, while **Translate** changes the language. Both use Sarvam’s [text APIs](https://docs.sarvam.ai/api-reference/text/transliterate-text). Mixed names and spellings can need correction.
 
 ### More ways to join the conversation
 

@@ -9,9 +9,9 @@ export const metadata: Metadata = {
     title: "Awaaz Relay",
     statusBarStyle: "default",
   },
-  title: "Awaaz Relay · Call Family More",
+  title: "Awaaz Relay · Your words. Your timing.",
   description:
-    "Type a reply and play it beside a family speakerphone call. Try live captions and speech or hear a Hindi or Tamil sample.",
+    "Awaaz Relay helps people resting their voice after surgery answer family calls on speakerphone. Read live captions, type in 10 Indian languages or English, speak or show a reply, and review family updates with Sarvam Cowork.",
 };
 export default function Layout({ children }: { children: ReactNode }) {
   return (

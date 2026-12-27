@@ -30,37 +30,25 @@ async function request(
 export async function speak(
   text: string,
   language: Locale,
-  voice: SpeechSynthesisVoice | undefined,
   signal: AbortSignal,
 ) {
-  const playback = voice
-    ? new SpeechSynthesisUtterance(text)
-    : new Audio(
-        "data:audio/wav;base64," +
-          (await request("speak", language, text, signal)),
-      );
+  const audio = await request("speak", language, text, signal);
   signal.throwIfAborted();
+  const playback = new Audio("data:audio/wav;base64," + audio);
+  let cancel: () => void = () => {};
   await new Promise<void>((resolve, reject) => {
-    const cancel = () => {
-      if (playback instanceof HTMLAudioElement) playback.pause();
-      else window.speechSynthesis.cancel();
-      reject(Error("Speech stopped. Try Show text."));
+    cancel = () => {
+      playback.pause();
+      reject(Error("Speech stopped."));
     };
     signal.addEventListener("abort", cancel, { once: true });
-    const end = () => {
-      signal.removeEventListener("abort", cancel);
-      resolve();
-    };
+    playback.onended = () => resolve();
     playback.onerror = () => reject(Error("Voice unavailable. Try Show text."));
-    if (playback instanceof HTMLAudioElement) {
-      playback.onended = end;
-      playback.play().catch(reject);
-    } else if (voice) {
-      playback.lang = voice.lang;
-      playback.voice = voice;
-      playback.onend = end;
-      window.speechSynthesis.speak(playback);
-    }
+    playback.play().catch(reject);
+  }).finally(() => {
+    signal.removeEventListener("abort", cancel);
+    playback.onended = null;
+    playback.onerror = null;
   });
 }
 

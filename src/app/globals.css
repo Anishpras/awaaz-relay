@@ -838,8 +838,7 @@ a.brand {
 }
 
 /* Keep conversation controls together and leave the transcript room to grow. */
-.toolbar .help-open,
-.voice-row button {
+.toolbar .help-open {
   border: 0;
   color: var(--rust);
   font-size: 14px;
@@ -857,9 +856,6 @@ a.brand {
   justify-content: space-between;
   gap: 6px;
   border-top: 1px solid var(--rule);
-}
-.voice-row button {
-  flex-shrink: 0;
 }
 .input-tools .convert-script {
   background: var(--ink);
@@ -891,8 +887,7 @@ a.brand {
   .toolbar {
     gap: 5px;
   }
-  .voice-row #status,
-  .voice-row button {
+  .voice-row #status {
     font-size: 13px;
   }
   .input-tools {

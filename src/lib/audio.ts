@@ -46,16 +46,3 @@ export function mulaw(pcm: ArrayLike<number>) {
     );
   });
 }
-
-// Never implicitly send a reply to a network-backed browser voice.
-export function deviceVoice<
-  T extends Pick<SpeechSynthesisVoice, "lang" | "localService">,
->(voices: readonly T[], locale: string) {
-  const normalize = (tag: string) => tag.replaceAll("_", "-").toLowerCase();
-  const target = normalize(locale === "od-IN" ? "or-IN" : locale);
-  const local = voices.filter((v) => v.localService);
-  return (
-    local.find((v) => normalize(v.lang) === target) ??
-    local.find((v) => normalize(v.lang).split("-")[0] === target.split("-")[0])
-  );
-}

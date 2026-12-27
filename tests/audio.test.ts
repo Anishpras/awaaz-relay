@@ -1,8 +1,9 @@
+import { speak } from "../src/client/speech";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { runInNewContext } from "node:vm";
-import { wav, mulaw, deviceVoice } from "../src/lib/audio";
+import { wav, mulaw } from "../src/lib/audio";
 test("8 kHz WAV header and G.711 μ-law reference samples", () => {
   const header = new DataView(wav(new Float32Array(8000), 8000));
   assert.equal(header.getUint32(24, true), 8000);
@@ -40,16 +41,19 @@ test("mic skips silence, splits on pauses and bounds continuous speech", async (
   assert.equal(messages[1], 128000);
 });
 
-test("device speech prefers a local regional match and never substitutes a cloud voice", async () => {
-  const voices = [
-    { lang: "mr-IN", localService: false },
-    { lang: "en-US", localService: true },
-    { lang: "en_IN", localService: true },
-    { lang: "hi-IN", localService: true },
-  ];
-  assert.equal(deviceVoice(voices, "mr-IN"), undefined);
-  assert.equal(deviceVoice(voices, "en-IN"), voices[2]);
-  assert.equal(deviceVoice(voices, "en-GB"), voices[1]);
-  assert.equal(deviceVoice(voices, "hi-IN"), voices[3]);
-  assert.equal(deviceVoice([], "ta-IN"), undefined);
+test("speech failures do not switch providers or speak locally", async (t) => {
+  const fetchMock = t.mock.method(
+    globalThis,
+    "fetch",
+    async (path: string, init: RequestInit) => {
+      assert.equal(path, "/api/speak");
+      assert.equal(init.body, "Hello");
+      return Response.json({ error: "unavailable" }, { status: 503 });
+    },
+  );
+  await assert.rejects(
+    speak("Hello", "en-IN", new AbortController().signal),
+    /Speech request failed/,
+  );
+  assert.equal(fetchMock.mock.calls.length, 1);
 });

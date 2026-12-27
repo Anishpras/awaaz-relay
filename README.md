@@ -6,7 +6,7 @@
 
 [Watch a 15-second screen recording](https://awaaz-relay-eight.vercel.app/checkpoint-2.mp4) of a synthetic microphone question, live Saaras captions, Hinglish conversion and a reviewed Bulbul reply.
 
-[Watch Chai for Two · 1m 56s](https://awaaz-relay-eight.vercel.app/demo#film) · [See the app walkthrough · 60s](https://awaaz-relay-eight.vercel.app/walkthrough.mp4) · [Try the device demo](https://awaaz-relay-eight.vercel.app/app)
+[Watch Chai for Two · 1m 56s](https://awaaz-relay-eight.vercel.app/demo#film) · [See the app walkthrough · 60s](https://awaaz-relay-eight.vercel.app/walkthrough.mp4) · [Try the recorded demo](https://awaaz-relay-eight.vercel.app/app)
 
 *Chai for Two* is an animated story about Anish finding his way home for Sunday tea. The interface is illustrated from the app. The English narration and Hindi dialogue use synthetic speech. Select English captions in the video player to follow the story with the sound off. The separate walkthrough shows the local app screens.
 
@@ -16,9 +16,9 @@ In person, tap **Show text** to fill the screen without showing earlier messages
 
 Quick replies and sample conversations support Hindi, Bengali, Marathi, Tamil, Telugu, Gujarati, Kannada, Malayalam, Punjabi, Odia and English.
 
-## Try the device demo
+## Try the recorded demo
 
-With Hindi or Tamil selected and the composer empty, press **Try a recorded conversation**. Play Papa’s question, switch among Hindi, Hinglish, English and Tamil, then choose **Preview a reply · Yes**. If you can’t promise a visit, choose **I’m not sure · Edit reply** instead. Papa’s question stays in view while you edit your answer. Nothing is spoken automatically. Play the recorded answer or select **Edit this reply** to change it and use **Show text**. The sample pairs previously generated Bulbul audio with fixed captions and translations. It needs no key, live microphone or installed voice. Edited text never plays through the sample recording.
+With Hindi or Tamil selected and the composer empty, press **Try a recorded conversation**. Play Papa’s question, switch among Hindi, Hinglish, English and Tamil, then choose **Preview a reply · Yes**. If you can’t promise a visit, choose **I’m not sure · Edit reply** instead. Papa’s question stays in view while you edit your answer. Nothing is spoken automatically. Play the recorded answer or select **Edit this reply** to change it and use **Show text**. The sample pairs previously generated Bulbul audio with fixed captions and translations. It needs no key or live microphone. Edited text never plays through the sample recording.
 
 **Tamil audio** switches both clips to pre-generated [Sarvam Content Studio dubs](https://docs.sarvam.ai/creative/api/dubbing/overview) with reviewed Tamil captions. English and Hinglish keep the original Hindi audio. Dubbing runs only when the maintainer prepares sample assets. The browser never submits user audio to this service.
 
@@ -26,11 +26,11 @@ To regenerate just one sample with a local dev key and available credits, run `n
 
 
 
-[Open Awaaz Relay](https://awaaz-relay-eight.vercel.app/app) on a phone or computer. Pick a language, select a quick reply, and press **Speak** or **Show text**. Installed voices vary by device. The app defaults to Sarvam live when the server is configured. Select **Use device voice** for local speech. If no suitable voice is installed, text still works. The sample conversation is scripted. Microphone captions need Sarvam live mode.
+[Open Awaaz Relay](https://awaaz-relay-eight.vercel.app/app) on a phone or computer. Pick a language, select a quick reply, and press **Speak** or **Show text**. Speech uses Sarvam exclusively. Without a configured key you can still show text and try the recorded demo. The sample conversation is scripted. Microphone captions need Sarvam live mode.
 
 ## Hindi and Hinglish
 
-With Hindi selected, **Hinglish** starts with Roman shortcuts such as “Ek minute”. Switch to **हिन्दी** for “एक मिनट”. Both sets work in device mode, and you can type either script at any time. Changing shortcuts preserves your draft.
+With Hindi selected, **Hinglish** starts with Roman shortcuts such as “Ek minute”. Switch to **हिन्दी** for “एक मिनट”. You can type either script at any time. Changing shortcuts preserves your draft.
 
 In Sarvam live mode, try typing “Haan, kal subah milte hain.” Choose **Convert to Hindi**, review “हाँ, कल सुबह मिलते हैं।” and press **Use text** before **Speak**. **Convert to Hinglish** converts back. **Read in Hinglish** below a Hindi caption changes the script, while **Translate** changes the language. Both use Sarvam’s [text APIs](https://docs.sarvam.ai/api-reference/text/transliterate-text). Mixed names and spellings can need correction.
 
@@ -69,14 +69,14 @@ Choose one column per checkout. The repository tracks only `pnpm-lock.yaml`. For
 
 Both local servers use [localhost:3000](http://localhost:3000). Stop the development server before starting the production build.
 
-### Optional Sarvam voice setup
+### Sarvam voice setup
 
 1. Set `SARVAM_API_KEY` in the server environment or an ignored `.env.local` file, then restart and reload. Keep the key out of the browser and Git.
 2. Choose a language and obtain consent. Press **Listen**, allow microphone access and speak. Pause until the caption appears before pressing **Stop**. Press **Speak** to play your typed reply. This stops listening to avoid feedback. Press **Listen** again for the next turn.
 
 ### Vercel production
 
-Set the sensitive server variable `SARVAM_API_KEY` for Production only and redeploy. The allowed HTTPS origin is `https://awaaz-relay-eight.vercel.app`. Preview hosts cannot use the relay. The status endpoint reports configuration only. Verify with a synthetic reply before sharing. Remove the variable and redeploy to return to device mode.
+Set the sensitive server variable `SARVAM_API_KEY` for Production only and redeploy. The allowed HTTPS origin is `https://awaaz-relay-eight.vercel.app`. Preview hosts cannot use the relay. The status endpoint reports configuration only. Verify with a synthetic reply before sharing. Remove the variable and redeploy to disable live features.
 
 This is a public demo. Same-origin checks are not authentication. A per-instance guard allows 30 units per IP and 240 total each minute. A note costs 10 units and other calls cost one. Instances scale independently and reset on restart, so this is not a spending cap. Monitor provider usage and set account limits where available.
 
@@ -84,7 +84,7 @@ This is a public demo. Same-origin checks are not authentication. A per-instance
 
 With a server key configured, try the Hindi sample conversation or use a live caption. Select a second language and click **Translate** to see [Sarvam Translate](https://docs.sarvam.ai/api-reference/text/translate-text) alongside the original. Click **Suggest reply** to request a short [Sarvam 105B Conversations](https://docs.sarvam.ai/api/token-factory/chat-completions) draft in the caption language. Review it, then select **Edit draft** to edit it before choosing **Show text** or **Speak**. Use the same conversation language as the caption and an empty composer to insert a draft.
 
-Translation and drafting send the selected caption (up to 400 characters) and language settings to Sarvam. **Check for commitments** optionally sends just the suggested draft to [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/decisions-api). A score of 0.5 or higher flags possible consent or promises. This heuristic can miss commitments and does not cover later edits. Suggestions can be wrong and are never spoken automatically. Requests may use API credits. Use device voice to disable these tools.
+Translation and drafting send the selected caption (up to 400 characters) and language settings to Sarvam. **Check for commitments** optionally sends just the suggested draft to [Sarvam Prism](https://docs.sarvam.ai/api/token-factory/decisions-api). A score of 0.5 or higher flags possible consent or promises. This heuristic can miss commitments and does not cover later edits. Suggestions can be wrong and are never spoken automatically. Requests may use API credits.
 
 ## Privacy and limitations
 

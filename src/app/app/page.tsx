@@ -4,7 +4,6 @@ import { Practice } from "../../client/practice";
 import { CaptionTools } from "../../client/caption-tools";
 import { Wave, Conversation, Microphone } from "../../client/icons";
 import { speak, capture } from "../../client/speech";
-import { deviceVoice } from "../../lib/audio";
 import { InputTools } from "../../client/input-tools";
 import {
   hinglish,
@@ -29,10 +28,7 @@ export default function Home() {
   const [selected, setSelected] = useState<Line | null>(null);
   const [flipped, setFlipped] = useState(false);
   const [large, setLarge] = useState(false);
-  const [available, setAvailable] = useState(false);
-  const [deviceOnly, setDeviceOnly] = useState(false);
-  const ready = available && !deviceOnly;
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [ready, setReady] = useState<boolean | null>(null);
   const [log, setLog] = useState<Line[]>([]);
   const [reply, setReply] = useState("");
   const [error, setError] = useState("");
@@ -40,7 +36,6 @@ export default function Home() {
   const active = useRef<AbortController | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const thread = useRef<HTMLElement>(null);
-  const voice = deviceVoice(voices, locale);
   const speaking = mode === "speaking",
     listening = mode === "listening";
   const sample = !!log[0]?.sample;
@@ -55,18 +50,16 @@ export default function Home() {
     setMode("idle");
   }
   useEffect(() => {
-    const synth = window.speechSynthesis;
-    const refresh = () => setVoices(synth?.getVoices() ?? []);
-    refresh();
-    synth?.addEventListener("voiceschanged", refresh);
     const abort = new AbortController();
 
     fetch("/api/status", { signal: abort.signal, cache: "no-store" })
       .then((r) => r.json())
       .then((result) => {
-        if (!abort.signal.aborted) setAvailable(result?.ready === true);
+        if (!abort.signal.aborted) setReady(result?.ready === true);
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!abort.signal.aborted) setReady(false);
+      });
     const hide = () => {
       if (document.hidden) stop();
     };
@@ -75,7 +68,6 @@ export default function Home() {
     return () => {
       abort.abort();
       active.current?.abort();
-      synth?.removeEventListener("voiceschanged", refresh);
       document.removeEventListener("visibilitychange", hide);
       window.removeEventListener("pagehide", stop);
     };
@@ -129,7 +121,7 @@ export default function Home() {
     }
   }
   async function play() {
-    if (speaking || empty || (!ready && !voice)) return;
+    if (speaking || empty || !ready) return;
     stop();
     const controller = new AbortController();
     active.current = controller;
@@ -139,7 +131,6 @@ export default function Home() {
       await speak(
         reply.trim(),
         locale,
-        ready ? undefined : voice,
         AbortSignal.any([controller.signal, AbortSignal.timeout(90000)]),
       );
       if (!controller.signal.aborted) {
@@ -168,9 +159,9 @@ export default function Home() {
             ? "Sample conversation"
             : ready
               ? "Sarvam live · Microphone off"
-              : voice
-                ? "Device voice · " + voice.name
-                : "No local voice for this language · Use Show text");
+              : ready === null
+                ? "Connecting to Sarvam…"
+                : "Sarvam unavailable · You can still use Show text");
   return (
     <>
       <header>
@@ -273,7 +264,7 @@ export default function Home() {
                 {listening
                   ? "Pause after each question. Tap Stop when you’re done."
                   : reply
-                    ? "Speak reads this aloud. Show text fills the screen with just your reply."
+                    ? "Show text fills the screen with just your reply."
                     : ready
                       ? "Put the call on speaker. Tap Listen for captions, or type a reply below and tap Speak."
                       : "Type a reply to play it aloud or show it in large text."}
@@ -355,18 +346,6 @@ export default function Home() {
           <div id="status" role="status">
             {status}
           </div>
-          {available && !practice && (
-            <button
-              type="button"
-              disabled={mode !== "idle"}
-              onClick={() => {
-                setDeviceOnly(!deviceOnly);
-                setError("");
-              }}
-            >
-              {ready ? "Use device voice" : "Use Sarvam"}
-            </button>
-          )}
         </div>
         <div className="input-tools">
           {locale === "hi-IN" && empty && (
@@ -489,7 +468,8 @@ export default function Home() {
               <button
                 id="speak"
                 type="submit"
-                disabled={empty || (!ready && !voice)}
+                hidden={!ready}
+                disabled={empty || !ready}
               >
                 Speak
               </button>
@@ -499,7 +479,7 @@ export default function Home() {
         <footer>
           {ready
             ? "Ask before listening. Voice, photo and writing tools send content to Sarvam."
-            : "Device mode · Speak uses installed voices. Show text stays in this tab."}
+            : "Show text keeps your reply in this tab."}
         </footer>
       </main>
       <dialog
@@ -524,9 +504,8 @@ export default function Home() {
           table.
         </p>
         <p>
-          <strong>Voice options.</strong> Sarvam live sends selected content for
-          processing. Device voice uses installed voices and turns off online
-          tools.
+          <strong>Privacy.</strong> Speak sends your words to Sarvam. Show text
+          displays your reply without sending it to Sarvam.
         </p>
         <a href="/checkpoint-2.mp4" target="_blank" rel="noreferrer">
           See a working example · 15s

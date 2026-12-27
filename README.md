@@ -18,7 +18,7 @@ Quick replies and sample conversations support Hindi, Bengali, Marathi, Tamil, T
 
 ## Install and use offline
 
-Open [/app](https://awaaz-relay-eight.vercel.app/app) and tap **Install** for browser-specific instructions. On iPhone, use Safari’s Share menu and Add to Home Screen. Launch once while online. The installed app starts at the conversation. A production service worker caches the public conversation page, icons, manifest and versioned scripts and styles. Text, phrases and full-screen display work offline. Speech, captions, transliteration and photo reading need a connection. The optional name and gender, preset voice, language, script and text-size preferences are saved to local storage. Clearing site data removes the offline copy and preferences.
+Open [/app](https://awaaz-relay-eight.vercel.app/app) and open **Help → Install** for browser-specific instructions. On iPhone, use Safari’s Share menu and Add to Home Screen. Launch once while online. The installed app starts at the conversation. A production service worker caches the public conversation page, icons, manifest and versioned scripts and styles. Text, phrases and full-screen display work offline. Speech, captions, transliteration and photo reading need a connection. The optional name and gender, preset voice, language, script and text-size preferences are saved to local storage. Clearing site data removes the offline copy and preferences.
 
 ## Visit notes · fictional demo
 

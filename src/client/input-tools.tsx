@@ -1,3 +1,4 @@
+import { microphoneError } from "../lib/microphone";
 import { NotePhoto } from "./note-photo";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -31,6 +32,7 @@ export function InputTools({
   const [editing, setEditing] = useState(false);
   const [preview, setPreview] = useState("");
   const [file, setFile] = useState<File>();
+  const [listening, setListening] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const toLatin = hasNative(reply, locale);
@@ -73,8 +75,9 @@ export function InputTools({
     const controller = new AbortController();
     active.current = controller;
     const { signal } = controller;
+    setListening(false);
     setPending(true);
-    function finish(value: string) {
+    function finish(value: string, message?: string) {
       if (signal.aborted) return;
       controller.abort();
       active.current = null;
@@ -84,24 +87,27 @@ export function InputTools({
         setPreview(value);
       } else
         setError(
-          action === "dictate"
-            ? "Couldn’t hear a phrase. Close and try again."
-            : "No text returned. Please try again.",
+          message ??
+            (action === "dictate"
+              ? "Couldn’t hear a phrase. Close and try again."
+              : "No text returned. Please try again."),
         );
     }
     try {
       if (action === "dictate") {
-        const timer = setTimeout(() => finish(""), 25000);
-        signal.addEventListener("abort", () => clearTimeout(timer), {
-          once: true,
-        });
         await capture(
           locale,
           signal,
           finish,
-          () => finish(""),
+          (message) => finish("", message),
           latin ? "latin" : "native",
         );
+        if (signal.aborted) return;
+        setListening(true);
+        const timer = setTimeout(() => finish(""), 25000);
+        signal.addEventListener("abort", () => clearTimeout(timer), {
+          once: true,
+        });
         return;
       }
       const response = await fetch("/api/" + action, {
@@ -123,8 +129,9 @@ export function InputTools({
       )
         throw Error();
       finish(data.value);
-    } catch {
-      if (!signal.aborted) finish("");
+    } catch (e) {
+      if (!signal.aborted)
+        finish("", action === "dictate" ? microphoneError(e) : undefined);
     }
   }
   const isNote = tool === "document";
@@ -187,11 +194,20 @@ export function InputTools({
         )}
         {pending && (
           <p role="status">
-            {tool === "dictate"
-              ? "Speak one short phrase, then pause."
-              : isNote
-                ? "Reading your note…"
-                : "Converting the script…"}
+            {tool === "dictate" ? (
+              listening ? (
+                <>
+                  <strong>Speak now.</strong> Say your reply, then pause to
+                  review it.
+                </>
+              ) : (
+                "Starting microphone… Allow access when prompted."
+              )
+            ) : isNote ? (
+              "Reading your note…"
+            ) : (
+              "Converting the script…"
+            )}
           </p>
         )}
         {error && <p role="alert">{error}</p>}

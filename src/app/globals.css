@@ -1294,3 +1294,370 @@ dialog.visit-panel {
     padding: 8px;
   }
 }
+
+/* Keep setup focused on one task at a time. */
+dialog.input-panel.setup {
+  background: #fffdf8;
+  width: min(94vw, 464px);
+  padding: 18px clamp(16px, 5vw, 30px) 26px;
+  gap: 18px;
+  border-radius: 22px;
+  max-height: 94dvh;
+}
+.setup .setup-nav,
+.setup-nav > span,
+.voice-select,
+.setup .permission,
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.setup .setup-nav {
+  justify-content: space-between;
+}
+.setup-nav > span {
+  font: bold 20px Georgia;
+  letter-spacing: -0.6px;
+  gap: 6px;
+}
+.setup-nav svg {
+  width: 28px;
+  color: var(--rust);
+}
+.setup .setup-nav button,
+.setup .discard {
+  width: auto;
+  font-size: 15px;
+  border: 0;
+  padding: 4px;
+  color: var(--rust);
+  min-height: 44px;
+}
+.setup h2 {
+  font-size: clamp(30px, 7vw, 38px);
+  text-wrap: balance;
+  outline: none;
+}
+.setup p {
+  font-size: 16px;
+  line-height: 1.45;
+}
+.setup h2 + p {
+  margin-top: -10px;
+}
+.setup .voice-select select {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  min-height: 48px;
+  font-weight: 600;
+}
+.setup .hear {
+  width: auto;
+  color: var(--ink);
+  gap: 6px;
+  min-height: 48px;
+  padding-inline: 10px;
+}
+.setup .hear span {
+  font-size: 13px;
+}
+.setup .own-link,
+.setup summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  min-height: 44px;
+  font-size: 16px;
+  text-align: left;
+  color: var(--ink);
+}
+.setup .own-link span,
+.setup summary span {
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.setup .own-link {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 12px;
+  margin-bottom: -12px;
+}
+.setup summary::before {
+  content: "+";
+  color: var(--rust);
+  font-size: 22px;
+}
+.setup summary span {
+  margin-left: auto;
+}
+.setup details[open] summary::before {
+  content: "−";
+}
+.setup .personal label,
+.setup small {
+  display: block;
+}
+.setup .finish {
+  background: var(--rust);
+  border-color: transparent;
+  min-height: 52px;
+  border-radius: 12px;
+}
+.setup .finish:disabled {
+  color: #57596b;
+  background: #e9e6e0;
+}
+.setup .finish:hover:not(:disabled) {
+  background: #83280f;
+}
+.setup p[role="alert"] {
+  color: #882a11;
+  background: #ffeadb;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.setup blockquote {
+  margin: 0;
+  padding: 14px 18px;
+  background: #f4efdf;
+  border-left: 3px solid var(--rust);
+  font: 20px/1.4 Georgia;
+}
+.setup .permission {
+  align-items: flex-start;
+  font-weight: 550;
+}
+.permission input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin: 1px 0;
+  accent-color: var(--rust);
+}
+.meter {
+  flex-direction: column;
+  color: var(--rust);
+  font-size: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.meter progress {
+  accent-color: var(--rust);
+  width: 100%;
+}
+main[data-practice] .toolbar {
+  justify-content: flex-start;
+  gap: 12px;
+  padding-block: 10px;
+}
+.toolbar #listen {
+  margin: 0;
+  background: var(--ink);
+  color: white;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 16px;
+  gap: 6px;
+}
+.toolbar #listen[aria-pressed="true"] {
+  background: var(--rust);
+}
+.toolbar #listen:hover:not(:disabled) {
+  background: #383f74;
+}
+.toolbar #listen:disabled {
+  background: #565973;
+}
+.toolbar .visit-open,
+.toolbar .help-open {
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  min-height: 44px;
+  font-size: 15px;
+  text-decoration: none;
+  padding-inline: 6px;
+}
+.toolbar .visit-open:hover,
+.toolbar .help-open:hover {
+  background: var(--peach);
+}
+.voice-row {
+  padding-block: 5px;
+}
+.voice-row #status {
+  margin-right: auto;
+}
+.voice-row[data-error="true"] #status {
+  color: var(--rust);
+}
+.voice-row #clear,
+.voice-row .pick {
+  min-height: 44px;
+  font-size: 15px;
+  border: 0;
+  padding: 4px 8px;
+}
+.voice-row #clear {
+  color: var(--rust);
+}
+
+#intro #demo {
+  background: transparent;
+  color: var(--rust);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 16px;
+}
+#intro #demo:hover {
+  background: var(--peach);
+}
+#intro p {
+  max-width: 48ch;
+}
+#phrases button {
+  background: #edecf7;
+  border-color: transparent;
+  border-radius: 24px;
+  min-height: 44px;
+}
+#phrases button:hover {
+  background: var(--peach);
+}
+main[data-practice] .input-tools button {
+  min-height: 44px;
+}
+.input-tools > button:not(.convert-script) {
+  border-color: transparent;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+main[data-practice] .actions > * {
+  flex: 1;
+  min-height: 52px;
+  border-radius: 12px;
+}
+main[data-practice] .actions #speak {
+  flex: 1.45;
+}
+@media (max-width: 480px) {
+  main[data-practice] .toolbar {
+    gap: 4px;
+  }
+  .toolbar #listen,
+  .toolbar .visit-open,
+  .toolbar .help-open {
+    font-size: 14px;
+    padding-inline: 5px;
+  }
+  .toolbar #listen {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .toolbar #listen svg {
+    width: 17px;
+  }
+  .voice-row #clear,
+  .voice-row .pick {
+    font-size: 14px;
+    padding-inline: 3px;
+    gap: 5px;
+  }
+  #phrases {
+    gap: 5px;
+  }
+  #phrases button {
+    font-size: 15px;
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 360px) {
+  .toolbar #listen svg {
+    display: none;
+  }
+  .toolbar #listen,
+  .toolbar .visit-open,
+  .toolbar .help-open {
+    padding-inline: 3px;
+  }
+  .voice-row {
+    flex-wrap: wrap;
+  }
+  .setup .voice-select {
+    gap: 6px;
+    font-size: 15px;
+  }
+  .setup .hear {
+    padding-inline: 6px;
+  }
+}
+.setup .setup-nav[hidden] {
+  display: none;
+}
+.setup .personal summary:hover,
+.setup .own-link:hover:not(:disabled) {
+  color: var(--rust);
+  background: transparent;
+}
+.setup small {
+  font-weight: 450;
+}
+.setup select:focus-visible,
+.setup input:focus-visible {
+  outline-offset: 1px;
+}
+.setup .personal label {
+  font-weight: 550;
+}
+.voice-row .pick {
+  border: 1px solid #babaca;
+  border-radius: 12px;
+}
+@media (max-width: 365px) {
+  #phrases {
+    flex-wrap: nowrap;
+    overflow: auto;
+    scroll-padding: 5px;
+    padding: 3px;
+    gap: 4px;
+  }
+  #phrases button {
+    white-space: nowrap;
+    font-size: 14px;
+    padding-inline: 6px;
+  }
+  #phrases button:focus-visible {
+    outline-offset: -3px;
+  }
+  .setup .own-link span {
+    font-size: 13px;
+  }
+}
+@media (max-height: 640px) {
+  main[data-practice] {
+    min-height: 485px;
+  }
+  main[data-practice] #thread {
+    min-height: 100px;
+  }
+  main[data-practice] .toolbar {
+    padding-block: 4px;
+  }
+  main[data-practice] .voice-row {
+    padding-block: 2px;
+  }
+  main[data-practice] footer {
+    padding: 4px 0;
+  }
+  main[data-practice] #intro p {
+    font-size: 14px;
+  }
+}

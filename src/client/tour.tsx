@@ -29,7 +29,7 @@ const chapters = [
   [
     "offline",
     "Show text offline",
-    "Install while online, then open the app once. Even without a connection, enlarge the text, choose a phrase and show your reply full screen.",
+    "Open Help and choose Install while online, then open the app once. Even without a connection, enlarge the text, choose a phrase and show your reply full screen.",
   ],
 ];
 export function Tour() {

@@ -1,4 +1,5 @@
 "use client";
+import { microphoneError } from "../../lib/microphone";
 import { useState, useEffect, useRef } from "react";
 import { Profile } from "../../client/profile";
 import { initial, readProfile, profileKey, voices } from "../../lib/profile";
@@ -57,6 +58,7 @@ export default function Home() {
   const [log, setLog] = useState<Line[]>([]);
   const [reply, setReply] = useState("");
   const [error, setError] = useState("");
+  const [micReady, setMicReady] = useState(false);
   const [mode, setMode] = useState<"idle" | "listening" | "speaking">("idle");
   const active = useRef<AbortController | null>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -189,6 +191,7 @@ export default function Home() {
     active.current = controller;
     if (sample) setLog([]);
     setError("");
+    setMicReady(false);
     setMode("listening");
     const fail = (message: string) => {
       if (controller.signal.aborted) return;
@@ -202,8 +205,9 @@ export default function Home() {
         (text) => append(text, false),
         fail,
       );
-    } catch {
-      fail("Microphone unavailable. Check permissions or use Show text.");
+      if (!controller.signal.aborted) setMicReady(true);
+    } catch (e) {
+      fail(microphoneError(e));
     }
   }
   async function play() {
@@ -247,11 +251,13 @@ export default function Home() {
         (speaking
           ? "Speaking…"
           : listening
-            ? "Listening…"
+            ? micReady
+              ? "Listening…"
+              : "Starting microphone…"
             : sample
               ? "Sample conversation"
               : ready
-                ? "Sarvam live · Microphone off"
+                ? "Microphone off"
                 : ready === null
                   ? "Connecting to Sarvam…"
                   : "Sarvam unavailable · You can still use Show text");
@@ -305,6 +311,22 @@ export default function Home() {
       <main data-practice={practice} className={large ? "large" : ""}>
         <div className="toolbar">
           <h1 className="sr-only">Conversation</h1>
+          <button
+            id="listen"
+            title={
+              listening
+                ? "Stop the microphone"
+                : "Caption nearby speech with the microphone"
+            }
+            type="button"
+            hidden={!ready || practice}
+            disabled={speaking}
+            aria-pressed={listening}
+            onClick={listen}
+          >
+            <Microphone />
+            {listening ? "Stop listening" : "Listen for captions"}
+          </button>
           <Visit
             onOpen={() => {
               stop();
@@ -315,29 +337,13 @@ export default function Home() {
               displayReply({ text, mine: true, locale });
             }}
           />
-          {!offline && <Install />}
+
           <button
             type="button"
             className="help-open"
             onClick={() => help.current?.showModal()}
           >
-            How to use
-          </button>
-          <button
-            id="clear"
-            disabled={
-              speaking ||
-              (!practice && !log.length && !reply && !listening && !error)
-            }
-            onClick={() => {
-              stop();
-              setPractice(false);
-              setReply("");
-              setLog([]);
-              setError("");
-            }}
-          >
-            {practice ? "Exit demo" : "Clear"}
+            Help
           </button>
         </div>
         <section ref={thread} id="thread" aria-label="Conversation">
@@ -381,16 +387,20 @@ export default function Home() {
               <Conversation />
               <h2>
                 {listening
-                  ? "Listening…"
+                  ? micReady
+                    ? "Listening…"
+                    : "Starting microphone…"
                   : reply
                     ? "Ready to reply?"
                     : profile.name
                       ? "Hi, " + profile.name
-                      : "“Will you come home tomorrow?”"}
+                      : "Start a conversation"}
               </h2>
               <p>
                 {listening
-                  ? "Pause after each question. Tap Stop when you’re done."
+                  ? micReady
+                    ? "Ask the other person to speak, then pause. Their words will appear here."
+                    : "Allow microphone access when your browser asks."
                   : reply
                     ? ready && needsConversion(reply, locale)
                       ? "Speak reads your words in " +
@@ -398,7 +408,7 @@ export default function Home() {
                         ". Use Convert to check the spelling first."
                       : "Show text fills the screen with just your reply."
                     : ready
-                      ? "Ask first. Tap Listen to caption the other person through this microphone. For calls, put a second phone on speaker."
+                      ? "Ask first, then tap Listen for captions. Type a reply below to speak or show it. For calls, put a second phone on speaker."
                       : "Type a reply to play it aloud or show it in large text."}
               </p>
               {!reply && !listening && !offline && (
@@ -422,9 +432,7 @@ export default function Home() {
                     ]);
                   }}
                 >
-                  {canPractice
-                    ? "Try a recorded conversation"
-                    : "Try a sample conversation"}
+                  {canPractice ? "Try a practice call" : "Try a sample chat"}
                 </button>
               )}
             </div>
@@ -477,11 +485,26 @@ export default function Home() {
             ))}
           </div>
         </section>
-        <div className="voice-row">
+        <div className="voice-row" data-error={!!error}>
           <div id="status" role="status">
             {status}
           </div>
           <button
+            id="clear"
+            disabled={speaking}
+            hidden={!practice && !log.length && !reply && !error}
+            onClick={() => {
+              stop();
+              setPractice(false);
+              setReply("");
+              setLog([]);
+              setError("");
+            }}
+          >
+            {practice ? "Exit demo" : "Clear"}
+          </button>
+          <button
+            hidden={practice}
             className="pick"
             onClick={() => {
               stop();
@@ -590,22 +613,6 @@ export default function Home() {
           />
           <div className="actions">
             <button
-              id="listen"
-              title={
-                listening
-                  ? "Stop the microphone"
-                  : "Caption nearby speech with the microphone"
-              }
-              type="button"
-              hidden={!ready}
-              disabled={speaking}
-              aria-pressed={listening}
-              onClick={listen}
-            >
-              <Microphone />
-              {listening ? "Stop" : "Listen"}
-            </button>
-            <button
               id="show"
               type="button"
               disabled={speaking || empty}
@@ -631,7 +638,7 @@ export default function Home() {
         </form>
         <footer>
           {ready
-            ? "Ask before listening. Voice, photo and writing tools send content to Sarvam."
+            ? "Voice, photo and writing tools send content to Sarvam."
             : "Show text keeps your reply in this tab."}
         </footer>
       </main>
@@ -641,6 +648,7 @@ export default function Home() {
         aria-label="How to use Awaaz Relay"
       >
         <h2>How to use Awaaz Relay</h2>
+        {!offline && <Install />}
         <p>
           <strong>Voice.</strong> Choose a preset and preview it. To delete a
           personal sample, open Voice and tap Remove my recording or reload.{" "}

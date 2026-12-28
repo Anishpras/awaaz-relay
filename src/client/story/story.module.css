@@ -1,0 +1,302 @@
+.track {
+  height: 500svh;
+  min-height: 3300px;
+  position: relative;
+  background: #10182a;
+  color: #fff4dd;
+}
+.frame {
+  height: 100svh;
+  min-height: 655px;
+  position: sticky;
+  top: min(0px, 100svh - 655px);
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.frame .art {
+  position: absolute;
+  inset: 0 0 0 33%;
+  z-index: -2;
+  background-size: cover;
+  background-position: center;
+}
+.art canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.art canvas[hidden] {
+  display: none;
+}
+.frame:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      #10182a 33%,
+      rgba(16, 24, 42, 0.91) 39%,
+      transparent 65%
+    ),
+    linear-gradient(#0f192ebb, transparent 23%, transparent 77%, #0a1328aa);
+  z-index: -1;
+}
+.frame :global(.siteNav) {
+  border-color: #fff3;
+  border-bottom-width: 1px;
+  flex: none;
+  height: clamp(76px, 10vh, 94px);
+}
+.frame :global(.siteNav) a {
+  color: #fff6e9;
+}
+.frame :global(.siteNav) :global(.brand) svg {
+  color: #ffc07c;
+}
+.frame :global(.siteNav) :global(.cta) {
+  background: #ffcf92;
+  color: #172237;
+  border-radius: 60px;
+}
+.body,
+.controls {
+  width: min(1200px, 89%);
+  margin: 0 auto;
+}
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px 0;
+}
+.copy {
+  width: 47%;
+  animation: enter 0.46s ease both;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.kicker {
+  color: #ffbf78;
+  letter-spacing: 0.13em;
+  font: 650 14px monospace;
+  text-transform: uppercase;
+}
+.body .copy h1 {
+  font:
+    normal clamp(48px, 5.15vw, 86px)/1.01 Georgia,
+    serif;
+  letter-spacing: -0.056em;
+  margin: 24px 0;
+}
+.body .copy em {
+  color: #ffcf92;
+}
+.body .copy p {
+  color: #f9f2e7;
+  max-width: 41ch;
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.5;
+  margin: 12px 0;
+}
+.body .copy .detail {
+  color: #d4dcf1;
+}
+.actions,
+.controls,
+.steps {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.actions {
+  margin-top: 22px;
+}
+.frame .actions button {
+  background: #ffcf92;
+  color: #142038;
+  border: none;
+  border-radius: 40px;
+  padding: 14px 23px;
+}
+.actions span {
+  font-size: 14px;
+}
+.body small {
+  color: #ffe7c9;
+}
+.controls {
+  justify-content: space-between;
+  padding: 12px 0 28px;
+  font-size: 16px;
+}
+.frame .controls button {
+  color: inherit;
+  border: 0;
+  padding: 0;
+}
+.frame button:hover:not(:disabled),
+.frame a:hover {
+  filter: brightness(1.15);
+}
+.frame .controls button:hover {
+  background: none;
+  color: #ffcf92;
+}
+.steps {
+  gap: 5px;
+}
+.steps button {
+  width: clamp(34px, 5vw, 74px);
+  height: 46px;
+}
+.steps button:after {
+  content: "";
+  width: 100%;
+  height: 3px;
+  background: #fffaef66;
+  border-radius: 5px;
+}
+.steps button[aria-current]:after {
+  background: #ffbd74;
+  height: 5px;
+}
+.frame :focus-visible {
+  outline: 3px solid #ffe193;
+  outline-offset: 3px;
+}
+@media (max-width: 800px) {
+  .track {
+    min-height: 4100px;
+  }
+  .frame {
+    min-height: 805px;
+  }
+  .frame :global(.siteNav) {
+    height: 66px;
+  }
+  .frame .art {
+    inset: 52px 0 auto;
+    height: 36%;
+    background-size: cover;
+  }
+  .frame:after {
+    background: linear-gradient(
+      #10182a 5%,
+      transparent 16%,
+      transparent 34%,
+      #10182a 43%
+    );
+  }
+  .body {
+    padding: 0;
+    justify-content: flex-start;
+    margin-top: max(270px, calc(41svh - 64px));
+  }
+  .copy {
+    width: 100%;
+  }
+  .body .copy h1 {
+    font-size: clamp(36px, 9vw, 49px);
+    margin: 10px 0;
+  }
+  .body .copy h1 br {
+    display: none;
+  }
+  .body .copy p {
+    font-size: 16px;
+    line-height: 1.36;
+    margin: 9px 0;
+    max-width: 55ch;
+  }
+  .kicker {
+    font-size: 12px;
+  }
+  .actions {
+    margin-top: 9px;
+    font-size: 15px;
+  }
+  .frame .actions button {
+    padding: 11px 16px;
+  }
+  .controls {
+    padding: 6px 0 16px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .steps {
+    gap: 3px;
+  }
+  .steps button {
+    width: clamp(22px, 6.5vw, 42px);
+  }
+  .frame .next {
+    font-size: 14px;
+  }
+}
+@media (max-width: 800px) and (max-height: 805px) {
+  .frame {
+    min-height: 700px;
+    top: calc(min(0px, 100svh - 700px));
+  }
+  .body {
+    margin-top: 220px;
+  }
+  .frame .art {
+    height: 31%;
+  }
+  .frame:after {
+    background: linear-gradient(
+      #10182a 6%,
+      transparent 17%,
+      transparent 30%,
+      #10182a 38%
+    );
+  }
+}
+@media (max-width: 365px) {
+  .actions {
+    gap: 12px;
+  }
+  .body .copy p {
+    font-size: 15px;
+  }
+  .frame :global(.siteNav) :global(.brand) {
+    font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy {
+    animation: none;
+  }
+}
+
+@media (max-width: 800px) and (max-height: 700px) {
+  .frame {
+    min-height: 640px;
+    top: min(0px, 100svh - 640px);
+  }
+  .body {
+    margin-top: 180px;
+  }
+  .frame .art {
+    height: 29%;
+  }
+  .body .copy h1 {
+    font-size: 32px;
+  }
+  .body .copy p {
+    font-size: 15px;
+  }
+  .controls {
+    padding-bottom: 6px;
+  }
+}

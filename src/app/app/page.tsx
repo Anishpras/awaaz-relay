@@ -1,12 +1,14 @@
 "use client";
 import { microphoneError } from "../../lib/microphone";
 import { useState, useEffect, useRef } from "react";
+import { QuickReplies } from "../../client/quick-replies";
+import { insertReply } from "../../lib/quick-replies";
 import { Profile } from "../../client/profile";
 import { initial, readProfile, profileKey, voices } from "../../lib/profile";
 import { Visit } from "../../client/visit";
 import { Install } from "../../client/install";
 import { preferenceKey, readPreferences } from "../../lib/preferences";
-import type { VoiceConfig } from "../../client/voice-practice";
+import { VoicePractice, type VoiceConfig } from "../../client/voice-practice";
 import { Practice } from "../../client/practice";
 import { CaptionTools } from "../../client/caption-tools";
 import { Wave, Conversation, Microphone } from "../../client/icons";
@@ -274,47 +276,67 @@ export default function Home() {
                 : ready === null
                   ? "Connecting to Sarvam…"
                   : "Sarvam unavailable · You can still use Show text");
+  const openFamily = useRef<() => void>(null);
   const toolbar = (
-    <div className="toolbar" key="conversation-tools">
-      <button
-        id="listen"
-        title={
-          listening
-            ? "Stop the microphone"
-            : "Caption nearby speech with the microphone"
-        }
-        type="button"
-        hidden={!ready || practice}
-        disabled={speaking}
-        aria-pressed={listening}
-        onClick={listen}
-      >
-        <Microphone />
-        {listening ? "Stop listening" : "Listen for captions"}
-      </button>
-      <Visit
-        familyAgent={!!ready && familyAgent}
-        onOpen={() => {
-          stop();
-          setPractice(false);
-        }}
-        onShow={(text) => {
-          setVisitDisplay(true);
-          displayReply({ text, mine: true, locale });
-        }}
-      />
+    <>
+      <div className="toolbar" key="conversation-tools">
+        <button
+          id="listen"
+          title={
+            listening
+              ? "Stop the microphone"
+              : "Caption nearby speech with the microphone"
+          }
+          type="button"
+          hidden={!ready || practice}
+          disabled={speaking}
+          aria-pressed={listening}
+          onClick={listen}
+        >
+          <Microphone />
+          {listening ? "Stop listening" : "Listen for captions"}
+        </button>
+        <Visit
+          openFamily={openFamily}
+          familyAgent={!!ready && familyAgent}
+          onOpen={() => {
+            stop();
+            setPractice(false);
+          }}
+          onShow={(text) => {
+            setVisitDisplay(true);
+            displayReply({ text, mine: true, locale });
+          }}
+        />
 
-      <button
-        type="button"
-        className="help-open"
-        onClick={() => {
-          stop();
-          help.current?.showModal();
-        }}
-      >
-        Help
-      </button>
-    </div>
+        <button
+          type="button"
+          className="help-open"
+          onClick={() => {
+            stop();
+            help.current?.showModal();
+          }}
+        >
+          Help
+        </button>
+      </div>
+      {ready && !practice && (voiceConfig || familyAgent) && (
+        <div className="agent-tools" role="group" aria-label="Sarvam tools">
+          {voiceConfig && (
+            <VoicePractice direct config={voiceConfig} pause={stop} />
+          )}
+          {familyAgent && (
+            <button
+              type="button"
+              className="agent-link"
+              onClick={() => openFamily.current?.()}
+            >
+              Cowork<small>Edit family update</small>
+            </button>
+          )}
+        </div>
+      )}
+    </>
   );
   return (
     <>
@@ -588,33 +610,34 @@ export default function Home() {
             />
           )}
         </div>
-        <div id="phrases" aria-label="Quick replies">
-          {items.slice(0, 4).map((text) => (
-            <button
-              key={text}
-              lang={scriptTag(locale, latin)}
-              disabled={speaking}
-              onClick={() => {
-                const el = input.current;
-                if (!el) return;
-                const pos = el.selectionStart;
-                const next =
-                  reply.slice(0, pos) + text + reply.slice(el.selectionEnd);
-                if (next.length > 400)
-                  return setError("Replies can contain up to 400 characters.");
-                setError("");
-                setPractice(false);
-                setReply(next);
-                el.focus();
-                requestAnimationFrame(() =>
-                  el.setSelectionRange(pos + text.length, pos + text.length),
-                );
-              }}
-            >
-              {text}
-            </button>
-          ))}
-        </div>
+        <QuickReplies
+          key={locale}
+          locale={locale}
+          items={items}
+          lang={scriptTag(locale, latin)}
+          draft={reply}
+          disabled={speaking}
+          onOpen={stop}
+          insert={(text) => {
+            const el = input.current;
+            if (!el) return;
+            const result = insertReply(
+              reply,
+              text,
+              el.selectionStart,
+              el.selectionEnd,
+            );
+            if (!result)
+              return setError("Replies can contain up to 400 characters.");
+            setError("");
+            setPractice(false);
+            setReply(result.next);
+            requestAnimationFrame(() => {
+              el.focus();
+              el.setSelectionRange(result.cursor, result.cursor);
+            });
+          }}
+        />
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -707,6 +730,11 @@ export default function Home() {
             Larger captions and replies
           </label>
         </fieldset>
+        <p>
+          <strong>My replies.</strong> Save a phrase in the current language.
+          Tap it to add it to your draft, then choose Speak or Show text. Unpin
+          hides a shortcut. Delete removes it from this browser.
+        </p>
         {!offline && <Install />}
         <p>
           <strong>Voice.</strong> Choose a preset and preview it. To delete a

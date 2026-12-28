@@ -1,6 +1,12 @@
 "use client";
 import { FamilyDraft } from "./family-draft";
-import { useEffect, useRef, useState } from "react";
+import {
+  type Ref,
+  useImperativeHandle,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 type Clip = { url: string; label: string };
 const fields = [
@@ -17,10 +23,12 @@ const fields = [
 
 export function Visit({
   familyAgent = false,
+  openFamily,
   onOpen,
   onShow,
 }: {
   familyAgent?: boolean;
+  openFamily: Ref<() => void>;
   onOpen: () => void;
   onShow: (text: string) => void;
 }) {
@@ -186,6 +194,15 @@ export function Visit({
       if (token.current === id) setStarting(false);
     }
   }
+  const [familyOnly, setFamilyOnly] = useState(false);
+  function show(family: boolean) {
+    setFamilyOnly(family);
+    setOpened(true);
+    onOpen();
+    panel.current?.showModal();
+    if (panel.current) panel.current.scrollTop = 0;
+  }
+  useImperativeHandle(openFamily, () => () => show(true));
   const hasContent = !!clips.length || notes.some(Boolean);
   return (
     <>
@@ -193,19 +210,14 @@ export function Visit({
         type="button"
         ref={opener}
         className="visit-open"
-        onClick={() => {
-          setOpened(true);
-          onOpen();
-          panel.current?.showModal();
-          if (panel.current) panel.current.scrollTop = 0;
-        }}
+        onClick={() => show(false)}
       >
         Visit notes{hasContent ? " •" : ""}
       </button>
       <dialog
         ref={panel}
         className="input-panel visit-panel"
-        aria-label="Visit notes"
+        aria-label={familyOnly ? "Sarvam Cowork" : "Visit notes"}
         onCancel={(e) => {
           e.preventDefault();
           dismiss();
@@ -222,160 +234,184 @@ export function Visit({
                   String(seconds % 60).padStart(2, "0")}
             </button>
           ) : (
-            <h2>Visit notes</h2>
+            <h2>{familyOnly ? "Sarvam Cowork" : "Visit notes"}</h2>
           )}
           <button type="button" onClick={dismiss}>
             Done
           </button>
         </div>
-        <p className="visit-info">
-          Done keeps notes and audio in this tab until you reload or leave.
-          Audio stays here. You can choose to share just your family message.
-        </p>
-        <small>
-          Demo only. Use fictional details. Confirm instructions with your care
-          team.
-        </small>
-        <details
-          onToggle={(e) => {
-            if (!e.currentTarget.open && (starting || recording)) stop();
-          }}
-        >
-          <summary>Record a conversation in the room</summary>
-          {audioSupported ? (
-            <div className="visit-audio">
-              <p>
-                Uses the microphone for up to 5 minutes. It cannot capture calls
-                directly. Leaving this screen stops recording.
-              </p>
-              {!recording && !starting ? (
-                <>
-                  <label>
-                    Speaking with{" "}
-                    <select
-                      value={who}
-                      onChange={(e) => setWho(e.target.value)}
-                    >
-                      <option>Doctor</option>
-                      <option>Nurse</option>
-                      <option>Other</option>
-                    </select>
-                  </label>
-                  <label className="consent">
-                    <input
-                      type="checkbox"
-                      checked={consent}
-                      onChange={(e) => setConsent(e.target.checked)}
-                    />
-                    Everyone agreed to be recorded and this facility allows it.
-                  </label>
-                  <button type="button" disabled={!consent} onClick={record}>
-                    Start recording
-                  </button>
-                </>
-              ) : (
-                <p role="status">
-                  {starting
-                    ? "Waiting for permission…"
-                    : "Recording nearby audio. Stop before leaving the room."}
-                </p>
-              )}
-            </div>
-          ) : (
-            <p>Recording is unavailable in this browser.</p>
-          )}
-        </details>
-        {error && <p role="alert">{error}</p>}
-        {clips.map(({ url, label }) => (
-          <div className="visit-clip" key={url}>
-            <strong>{label}</strong>
-            <button
-              type="button"
-              aria-label={"Delete " + label}
-              onClick={() => {
-                URL.revokeObjectURL(url);
-                urls.current.delete(url);
-                setClips((prev) => prev.filter((c) => c.url !== url));
+        {familyOnly ? (
+          <p className="visit-info">
+            Write a family update and ask Cowork to shorten it. Use fictional
+            details only. Your draft is shared with Visit notes in this tab.
+            Only the message you approve goes to Sarvam.
+          </p>
+        ) : (
+          <>
+            <p className="visit-info">
+              Done keeps notes and audio in this tab until you reload or leave.
+              Audio stays here. You can choose to share just your family
+              message.
+            </p>
+            <small>
+              Demo only. Use fictional details. Confirm instructions with your
+              care team.
+            </small>
+            <details
+              onToggle={(e) => {
+                if (!e.currentTarget.open && (starting || recording)) stop();
               }}
             >
-              Delete
-            </button>
-            <audio
-              controls
-              hidden={recording || starting}
-              controlsList="nodownload"
-              aria-label={label}
-              src={url}
-              onPlay={(e) =>
-                panel.current?.querySelectorAll("audio").forEach((a) => {
-                  if (a !== e.currentTarget) a.pause();
-                })
-              }
-            />
-          </div>
-        ))}
-        {fields.map(([title, hint], index) => (
-          <div className="visit-field" key={title}>
-            <label htmlFor={"note" + index}>{title}</label>
-            <textarea
-              id={"note" + index}
-              rows={3}
-              maxLength={2000}
-              autoComplete="off"
-              autoCorrect="off"
-              spellCheck={false}
-              placeholder={hint}
-              value={notes[index] ?? ""}
-              onChange={(e) => {
-                if (index === 2) setOriginalFamily("");
-                setNotes(
-                  notes.map((v, i) => (i === index ? e.target.value : v)),
-                );
-              }}
-            />
-            {index === 2 && originalFamily && (
-              <button
-                type="button"
-                onClick={() => {
-                  setNotes((old) =>
-                    old.map((value, i) => (i === 2 ? originalFamily : value)),
-                  );
-                  setOriginalFamily("");
-                }}
-              >
-                Undo Cowork edit
-              </button>
-            )}
-            {opened &&
-              index === 2 &&
-              notes[2]?.trim() &&
-              !recording &&
-              !starting && (
-                <FamilyDraft
-                  key={notes[2]}
-                  text={notes[2]}
-                  enabled={familyAgent}
-                  apply={(text) => {
-                    setOriginalFamily(notes[2] ?? "");
-                    setNotes((old) => old.map((v, i) => (i === 2 ? text : v)));
-                  }}
-                />
+              <summary>Record a conversation in the room</summary>
+              {audioSupported ? (
+                <div className="visit-audio">
+                  <p>
+                    Uses the microphone for up to 5 minutes. It cannot capture
+                    calls directly. Leaving this screen stops recording.
+                  </p>
+                  {!recording && !starting ? (
+                    <>
+                      <label>
+                        Speaking with{" "}
+                        <select
+                          value={who}
+                          onChange={(e) => setWho(e.target.value)}
+                        >
+                          <option>Doctor</option>
+                          <option>Nurse</option>
+                          <option>Other</option>
+                        </select>
+                      </label>
+                      <label className="consent">
+                        <input
+                          type="checkbox"
+                          checked={consent}
+                          onChange={(e) => setConsent(e.target.checked)}
+                        />
+                        Everyone agreed to be recorded and this facility allows
+                        it.
+                      </label>
+                      <button
+                        type="button"
+                        disabled={!consent}
+                        onClick={record}
+                      >
+                        Start recording
+                      </button>
+                    </>
+                  ) : (
+                    <p role="status">
+                      {starting
+                        ? "Waiting for permission…"
+                        : "Recording nearby audio. Stop before leaving the room."}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <p>Recording is unavailable in this browser.</p>
               )}
-            {index > 0 && (
-              <button
-                type="button"
-                disabled={!notes[index]?.trim() || recording || starting}
-                onClick={() => {
-                  pauseClips();
-                  onShow(notes[index]!.trim());
+            </details>
+            {error && <p role="alert">{error}</p>}
+            {clips.map(({ url, label }) => (
+              <div className="visit-clip" key={url}>
+                <strong>{label}</strong>
+                <button
+                  type="button"
+                  aria-label={"Delete " + label}
+                  onClick={() => {
+                    URL.revokeObjectURL(url);
+                    urls.current.delete(url);
+                    setClips((prev) => prev.filter((c) => c.url !== url));
+                  }}
+                >
+                  Delete
+                </button>
+                <audio
+                  controls
+                  hidden={recording || starting}
+                  controlsList="nodownload"
+                  aria-label={label}
+                  src={url}
+                  onPlay={(e) =>
+                    panel.current?.querySelectorAll("audio").forEach((a) => {
+                      if (a !== e.currentTarget) a.pause();
+                    })
+                  }
+                />
+              </div>
+            ))}
+          </>
+        )}
+        {fields.map(([title, hint], index) =>
+          familyOnly && index !== 2 ? null : (
+            <div className="visit-field" key={title}>
+              <label htmlFor={"note" + index}>{title}</label>
+              <textarea
+                id={"note" + index}
+                rows={3}
+                maxLength={2000}
+                autoComplete="off"
+                autoCorrect="off"
+                spellCheck={false}
+                placeholder={hint}
+                value={notes[index] ?? ""}
+                onChange={(e) => {
+                  if (index === 2) setOriginalFamily("");
+                  setNotes(
+                    notes.map((v, i) => (i === index ? e.target.value : v)),
+                  );
                 }}
-              >
-                {index === 1 ? "Show care team message" : "Show family update"}
-              </button>
-            )}
-          </div>
-        ))}
-        {hasContent &&
+              />
+              {index === 2 && originalFamily && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setNotes((old) =>
+                      old.map((value, i) => (i === 2 ? originalFamily : value)),
+                    );
+                    setOriginalFamily("");
+                  }}
+                >
+                  Undo Cowork edit
+                </button>
+              )}
+              {opened &&
+                index === 2 &&
+                notes[2]?.trim() &&
+                !recording &&
+                !starting && (
+                  <FamilyDraft
+                    key={notes[2]}
+                    text={notes[2]}
+                    enabled={familyAgent}
+                    expanded={familyOnly}
+                    apply={(text) => {
+                      setOriginalFamily(notes[2] ?? "");
+                      setNotes((old) =>
+                        old.map((v, i) => (i === 2 ? text : v)),
+                      );
+                    }}
+                  />
+                )}
+              {index > 0 && (
+                <button
+                  type="button"
+                  disabled={!notes[index]?.trim() || recording || starting}
+                  onClick={() => {
+                    pauseClips();
+                    onShow(notes[index]!.trim());
+                  }}
+                >
+                  {index === 1
+                    ? "Show care team message"
+                    : "Show family update"}
+                </button>
+              )}
+            </div>
+          ),
+        )}
+        {!familyOnly &&
+          hasContent &&
           (confirm ? (
             <>
               <p>Erase all visit notes and recordings?</p>

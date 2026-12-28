@@ -1906,3 +1906,31 @@ main[data-reach="true"] > .toolbar {
     gap: 10px;
   }
 }
+
+.agent-tools {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0;
+}
+.agent-tools .agent-link {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  flex: 1;
+  border-radius: 12px;
+  border: 1px solid var(--rule);
+  padding: 6px 3px;
+  background: #efeffa;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.25;
+}
+.agent-tools .agent-link small {
+  display: block;
+  color: #51546b;
+  font-size: 13px;
+  font-weight: 500;
+}
+.agent-tools .agent-link:hover {
+  border-color: var(--ink);
+}

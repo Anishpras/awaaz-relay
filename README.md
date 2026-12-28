@@ -8,6 +8,10 @@ With permission, put a call on speaker. On a second device, tap Listen, read the
 
 [Start here](https://awaaz-relay-eight.vercel.app/) · [Watch the story and try Hindi or Tamil](https://awaaz-relay-eight.vercel.app/demo) · [Open the app](https://awaaz-relay-eight.vercel.app/app)
 
+On the homepage, follow Papa’s call by scrolling or choose **Play story** for six narrated chapters. The Sarvam Bulbul narration is pre-generated. Listening needs no microphone or API key. The Three.js scene loads only on the homepage and uses stills for reduced motion or unavailable WebGL.
+
+In **My replies**, write a phrase and choose **Save and pin**. Tap a pinned phrase to insert it into the draft, then review it before choosing **Speak**. You can edit, unpin or delete phrases. They stay in this browser per language, including after **Clear chat**. Anyone using the same browser profile can see them.
+
 [Watch a 15-second screen recording](https://awaaz-relay-eight.vercel.app/checkpoint-2.mp4) of a synthetic microphone question, live Saaras captions, Hinglish conversion and a reviewed Bulbul reply.
 
 [Watch Chai for Two · 1m 56s](https://awaaz-relay-eight.vercel.app/demo#film) · [See the app walkthrough · 60s](https://awaaz-relay-eight.vercel.app/walkthrough.mp4) · [Try the recorded demo](https://awaaz-relay-eight.vercel.app/app)
@@ -28,9 +32,9 @@ Open [/app](https://awaaz-relay-eight.vercel.app/app) and open **Help → Instal
 
 Open **Help → Reading & reach** to move the conversation controls near your thumb or increase text and reply sizes. These choices persist in the browser. Listen and Dictate indicate when sound is detected. Sound detection does not guarantee an accurate transcript.
 
-**Live family practice with Sarvam Voice Agents** is available under **Try a practice call → Practice with a voice agent**. A family member can rehearse a short question like “Should I bring a sweater?” and get spoken feedback with captions. Use fictional details. The microphone starts only after consent. Sarvam may retain audio and transcripts. Press **End practice** to stop. This browser exercise does not dial a phone number.
+**Live family practice with Sarvam Voice Agents** opens from **Voice agent** on the conversation screen or **Try a practice call → Practice with a voice agent**. A family member can rehearse a short question like “Should I bring a sweater?” and get spoken feedback with captions. Use fictional details. The microphone starts only after consent. Sarvam may retain audio and transcripts. Press **End practice** to stop. This browser exercise does not dial a phone number.
 
-**Sarvam Cowork** helps turn a rambling family update into a short message. In [Visit notes](https://awaaz-relay-eight.vercel.app/app#visit), type a fictional message under **My family update**, open **Edit with Sarvam Cowork**, review the consent and select **Suggest wording**. Try “matlab matlab kal shayad main na aa paun please mera wait mat karna”. Check that *shayad* and *mat* survive. Choose **Keep original** or **Use this wording**. You can undo the last change until you edit the field. Nothing is sent to relatives.
+**Sarvam Cowork** helps turn a rambling family update into a short message. Tap **Cowork** on the conversation screen to edit the family message directly. Alternatively, in [Visit notes](https://awaaz-relay-eight.vercel.app/app#visit), type a fictional message under **My family update**, open **Edit with Sarvam Cowork**, review the consent and select **Suggest wording**. Try “matlab matlab kal shayad main na aa paun please mera wait mat karna”. Check that *shayad* and *mat* survive. Choose **Keep original** or **Use this wording**. You can undo the last change until you edit the field. Nothing is sent to relatives.
 
 The server talks to a dedicated Indus Cowork agent through the Managed Agents API. Only the family field goes into its prompt. The website handoff is available when automatic editing is unavailable. See [agent setup and privacy](AGENT-SETUP.md).
 

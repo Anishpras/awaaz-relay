@@ -8,9 +8,11 @@ export type VoiceConfig = {
   app_id: string;
 };
 export function VoicePractice({
+  direct = false,
   config,
   pause,
 }: {
+  direct?: boolean;
   config: VoiceConfig;
   pause: () => void;
 }) {
@@ -139,13 +141,19 @@ export function VoicePractice({
   return (
     <>
       <button
-        className="practice-live"
+        className={direct ? "agent-link" : "practice-live"}
         onClick={() => {
           pause();
           panel.current?.showModal();
         }}
       >
-        Practice with a voice agent
+        {direct ? (
+          <>
+            Voice agent<small>Practice a call</small>
+          </>
+        ) : (
+          "Practice with a voice agent"
+        )}
       </button>
       <dialog
         className="input-panel rehearsal"
@@ -194,7 +202,7 @@ export function VoicePractice({
               Start voice practice
             </button>
             <button onClick={() => panel.current?.close()}>
-              Back to sample
+              {direct ? "Close" : "Back to sample"}
             </button>
           </>
         ) : (

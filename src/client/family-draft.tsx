@@ -4,10 +4,12 @@ import { familyTask } from "../lib/family";
 export function FamilyDraft({
   text,
   enabled,
+  expanded,
   apply,
 }: {
   text: string;
   enabled: boolean;
+  expanded?: boolean;
   apply: (s: string) => void;
 }) {
   const [status, setStatus] = useState("");
@@ -65,6 +67,7 @@ export function FamilyDraft({
   return (
     <details
       className="family-draft"
+      open={expanded || undefined}
       onToggle={(e) => {
         if (!e.currentTarget.open) reset();
       }}

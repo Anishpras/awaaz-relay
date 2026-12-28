@@ -1,0 +1,110 @@
+:global(#phrases):has(.rail) {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow: visible;
+  gap: 6px;
+  min-width: 0;
+}
+.rail {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+  overflow-x: auto;
+  padding: 3px;
+  scrollbar-width: thin;
+}
+:global(#phrases) .rail button {
+  white-space: nowrap;
+  flex: 1 0 auto;
+  width: max-content;
+  gap: 5px;
+}
+.rail span:first-child {
+  color: var(--rust);
+}
+.clip {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: min(46vw, 270px);
+}
+:global(#phrases) button.manage {
+  flex: none;
+  background: var(--ink);
+  color: white;
+  font-size: 16px;
+  padding: 8px 12px;
+}
+:global(#phrases) button.manage:hover {
+  background: var(--rust);
+}
+:global(#phrases) dialog.panel button {
+  background: white;
+  border: 1px solid #b5b7cb;
+  white-space: normal;
+  font-size: 16px;
+  border-radius: 10px;
+  padding: 8px 13px;
+  min-height: 44px;
+  flex: 0 1 auto;
+}
+:global(#phrases) dialog.panel button.primary {
+  background: var(--rust);
+  color: white;
+}
+:global(#phrases) dialog.panel button.primary:disabled {
+  background: #e6e5ed;
+  color: #515467;
+}
+.top,
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.top {
+  justify-content: space-between;
+}
+.panel > * {
+  flex-shrink: 0;
+}
+.panel form {
+  display: grid;
+  gap: 8px;
+}
+.panel h2 {
+  margin: 0;
+}
+.panel textarea {
+  font-size: 18px;
+  min-height: 88px;
+}
+.panel small {
+  margin: 0;
+  font-weight: 500;
+}
+.panel [role="alert"] {
+  color: var(--rust);
+}
+.entry {
+  border-top: 1px solid #dadbe6;
+  padding-top: 12px;
+}
+:global(#phrases) dialog.panel .use {
+  justify-content: flex-start;
+  text-align: left;
+  width: 100%;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+  background: #edecf7;
+  margin-bottom: 8px;
+}
+@media (max-width: 500px) {
+  dialog.panel {
+    padding: 16px;
+  }
+  :global(#phrases) button.manage {
+    font-size: 14px;
+    padding: 6px 10px;
+  }
+}

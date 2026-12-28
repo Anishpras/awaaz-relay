@@ -1,0 +1,161 @@
+.study {
+  display: block;
+  width: min(940px, 92%);
+  height: auto;
+  padding: 0 0 60px;
+  color: #202443;
+}
+.mast,
+.label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mast {
+  padding: 22px 0;
+  border-bottom: 2px solid;
+  font:
+    bold 25px Georgia,
+    serif;
+}
+.study small {
+  font:
+    700 14px/1.4 ui-monospace,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.065em;
+  color: var(--rust);
+}
+.intro {
+  padding: clamp(30px, 5vw, 64px) 0 14px;
+}
+.study h1 {
+  font:
+    normal clamp(36px, 8vw, 86px)/1.02 Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  margin: 16px 0 24px;
+}
+.study em,
+.study a,
+.note b {
+  color: var(--rust);
+}
+.study p {
+  max-width: 71ch;
+  line-height: 1.58;
+}
+.study a {
+  font-weight: 650;
+  text-underline-offset: 4px;
+}
+.study aside {
+  border-left: 4px solid var(--rust);
+  padding: 18px 22px;
+  background: #ffeddd;
+  line-height: 1.55;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.study nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 24px 0;
+}
+.study nav a {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  width: clamp(44px, 8.4vw, 86px);
+  text-decoration: none;
+  border: 1px solid #bbbdcc;
+  border-radius: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.study nav a:hover {
+  background: #ffeddd;
+}
+.study article,
+.study footer {
+  border-top: 1px solid #bcbccd;
+  padding: 36px 0;
+  scroll-margin-top: 10px;
+}
+.study article:target {
+  border-color: var(--rust);
+}
+.study h2 {
+  font:
+    normal clamp(25px, 3.4vw, 36px)/1.42 Georgia,
+    serif;
+  margin: 15px 0 22px;
+  letter-spacing: -0.02em;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.pair > div {
+  background: white;
+  padding: 16px;
+  border: 1px solid #d8d9e4;
+  border-radius: 14px;
+}
+.label span {
+  font:
+    14px ui-monospace,
+    monospace;
+  color: #595d70;
+}
+.study audio {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin-top: 10px;
+}
+.note {
+  margin-top: 20px;
+}
+.note p {
+  margin: 5px 0;
+}
+@media (max-width: 690px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .pair > div {
+    padding: 10px;
+  }
+  .study nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .study nav a {
+    width: 100%;
+  }
+  .study article {
+    padding: 24px 0;
+  }
+}
+.study article,
+.study footer {
+  width: 100%;
+  max-width: none;
+  border-left: 0;
+  white-space: normal;
+  text-align: left;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.study .label {
+  font-size: 16px;
+}
+.study .label span {
+  font-size: 12px;
+}

@@ -1,0 +1,99 @@
+.panel {
+  height: fit-content;
+  margin: auto;
+  overflow: auto;
+  width: min(94vw, 490px);
+  max-height: 92dvh;
+  padding: clamp(14px, 4vw, 24px);
+  border: none;
+  border-radius: 22px;
+  color: #212546;
+  background: #fafaff;
+}
+.panel::backdrop {
+  background: #11152aab;
+}
+.top,
+.pickers,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.top {
+  justify-content: space-between;
+}
+.panel h2 {
+  font: 600 clamp(22px, 5vw, 30px) Georgia;
+  margin: 0;
+}
+.panel button,
+.panel select,
+.panel textarea {
+  min-height: 44px;
+  border: 1px solid #a6a8bc;
+  border-radius: 10px;
+  background: white;
+  color: inherit;
+  padding: 8px;
+  justify-content: center;
+  font-size: 16px;
+}
+.pickers {
+  margin: 14px 0;
+  align-items: end;
+}
+.pickers label,
+.row button {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+.pickers select,
+.panel textarea,
+.answer button {
+  width: 100%;
+  display: block;
+  margin-top: 5px;
+}
+.panel textarea {
+  font: inherit;
+  resize: vertical;
+}
+.panel p {
+  color: #53546b;
+  font-size: 14px;
+  margin: 10px 0;
+}
+.panel button.action {
+  background: #24294d;
+  color: white;
+  border: none;
+}
+.panel button:disabled {
+  opacity: 0.58;
+}
+.answer {
+  margin-top: 16px;
+  background: #ececf7;
+  border-radius: 14px;
+  padding: 14px;
+}
+.answer div {
+  font-size: 24px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}
+.panel [role="alert"] {
+  color: #a3381c;
+}
+@media (max-width: 390px) {
+  .panel select {
+    padding-inline: 3px;
+  }
+}
+.panel[open] {
+  display: block;
+}

@@ -1,6 +1,7 @@
 "use client";
 import { microphoneError } from "../../lib/microphone";
 import { useState, useEffect, useRef } from "react";
+import { Travel } from "../../client/travel";
 import { QuickReplies } from "../../client/quick-replies";
 import { insertReply } from "../../lib/quick-replies";
 import { Profile } from "../../client/profile";
@@ -320,8 +321,14 @@ export default function Home() {
           Help
         </button>
       </div>
-      {ready && !practice && (voiceConfig || familyAgent) && (
+      {ready && !practice && (
         <div className="agent-tools" role="group" aria-label="Sarvam tools">
+          <Travel
+            draft={reply}
+            locale={locale}
+            voice={profile.voice}
+            stop={stop}
+          />
           {voiceConfig && (
             <VoicePractice direct config={voiceConfig} pause={stop} />
           )}

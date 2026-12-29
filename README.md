@@ -2,13 +2,15 @@
 
 **Your words. Your timing.** Papa wants to know whether to make tea for two. You’re resting your voice after surgery, and you don’t know yet. We built Awaaz Relay so you can say “maybe” without someone else turning it into a yes.
 
-[Watch the 2:20 hackathon demo](https://awaaz-relay-eight.vercel.app/demo.mp4) · [Play with English captions](https://awaaz-relay-eight.vercel.app/demo) · [Browse nine feature guides](https://awaaz-relay-eight.vercel.app/demo#tour)
+[Watch the 2:22 hackathon demo](https://awaaz-relay-eight.vercel.app/demo.mp4) · [Play with English captions](https://awaaz-relay-eight.vercel.app/demo) · [Browse nine feature guides](https://awaaz-relay-eight.vercel.app/demo#tour)
 
 With permission, put a call on speaker. On a second device, tap Listen, read the caption and type a reply. Review it before tapping Speak. In person, turn the screen to show only your answer. Families can practise asking one question at a time, and a person recovering can prepare one update for visitors without showing private notes.
 
 [Start here](https://awaaz-relay-eight.vercel.app/) · [Watch the story and try Hindi or Tamil](https://awaaz-relay-eight.vercel.app/demo) · [Open the app](https://awaaz-relay-eight.vercel.app/app)
 
 On the homepage, follow Papa’s call by scrolling or choose **Play story** for six narrated chapters. The Sarvam Bulbul narration is pre-generated. Listening needs no microphone or API key. The Three.js scene loads only on the homepage and uses stills for reduced motion or unavailable WebGL.
+
+For a two-way conversation, tap **Translate** in the app. Choose the source and destination languages, type or dictate one phrase with permission, then translate. Read the result and tap **Speak** to play it in the selected language using a preset Sarvam voice. Choose **Let them reply** to reverse the languages. Translation and speech require a connection. The app does not infer or copy a listener’s accent.
 
 In **My replies**, write a phrase and choose **Save and pin**. Tap a pinned phrase to insert it into the draft, then review it before choosing **Speak**. You can edit, unpin or delete phrases. They stay in this browser per language, including after **Clear chat**. Anyone using the same browser profile can see them.
 

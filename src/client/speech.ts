@@ -39,11 +39,10 @@ async function request(
   return result.value;
 }
 
-export async function speak(
+export async function nativeText(
   text: string,
   language: Locale,
   signal: AbortSignal,
-  voice: Voice | Blob = "shubh",
 ) {
   if (needsConversion(text, language)) {
     const index = romanPhrases[language].findIndex(
@@ -56,6 +55,42 @@ export async function speak(
       throw new Error("Could not convert reply");
     text = native;
   }
+  return text;
+}
+
+export async function translatePhrase(
+  text: string,
+  from: Locale,
+  to: Locale,
+  signal: AbortSignal,
+) {
+  const body = await nativeText(text.trim(), from, signal);
+  const response = await fetch("/api/translate", {
+    method: "POST",
+    headers: { "X-Language": from, "X-Target-Language": to },
+    body,
+    signal,
+  });
+  const data: unknown = await response.json();
+  if (
+    !response.ok ||
+    !data ||
+    typeof data !== "object" ||
+    !("value" in data) ||
+    typeof data.value !== "string" ||
+    !data.value.trim()
+  )
+    throw Error("Translation unavailable");
+  return data.value.trim();
+}
+
+export async function speak(
+  text: string,
+  language: Locale,
+  signal: AbortSignal,
+  voice: Voice | Blob = "shubh",
+) {
+  text = await nativeText(text, language, signal);
   let audio: string;
   if (typeof voice === "string")
     audio = await request("speak", language, text, signal, "native", voice);

@@ -1,3 +1,4 @@
+import { Player } from "./player";
 import { Tour } from "../../client/tour";
 import { SiteNav } from "../site-nav";
 import { Exchange } from "./exchange";
@@ -12,49 +13,15 @@ export const metadata: Metadata = {
 export default function Demo() {
   return (
     <div className="story">
-      <SiteNav demo />
+      <Player />
+      <div id="guides">
+        <SiteNav demo />
+      </div>
       <main className="storyMain">
-        <section className="demoIntro" aria-labelledby="demo-title">
-          <div>
-            <span className="eyebrow">Sarvam Year-End Hackathon · 2:20</span>
-            <h1 id="demo-title">
-              Your words.
-              <br />
-              <em>Your timing.</em>
-            </h1>
-            <p>
-              Papa asks if Anish will be home for tea. Anish is resting his
-              voice after surgery. He wants to say “I’m not sure yet” without
-              anyone answering for him.
-            </p>
-            <p>
-              We built Awaaz Relay so a pause can last as long as it takes to
-              choose your own words.
-            </p>
-          </div>
-          <figure>
-            <video
-              aria-label="Awaaz Relay hackathon demo"
-              controls
-              playsInline
-              preload="metadata"
-              poster="/relay-demo.jpg"
-              src="/demo.mp4"
-            >
-              <track
-                kind="captions"
-                src="/captions.vtt"
-                srcLang="en"
-                label="English"
-                default
-              />
-            </video>
-            <figcaption>
-              Fictional story · App screenshots · Synthetic voices in English
-              and Hindi
-            </figcaption>
-          </figure>
-        </section>
+        <p>
+          Fictional story · App screenshots · Synthetic voices in English, Hindi
+          and Marathi
+        </p>
         <section className="demoSteps" aria-label="Try the story">
           <div>
             <strong>01 / Take the call</strong>

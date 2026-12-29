@@ -2,7 +2,7 @@
 
 **Your words. Your timing.** Papa wants to know whether to make tea for two. You’re resting your voice after surgery, and you don’t know yet. We built Awaaz Relay so you can say “maybe” without someone else turning it into a yes.
 
-[Watch the 1:58 hackathon demo](https://awaaz-relay-eight.vercel.app/demo.mp4) · [Play with English captions](https://awaaz-relay-eight.vercel.app/demo) · [Browse nine feature guides](https://awaaz-relay-eight.vercel.app/demo#tour)
+[Watch the 2:20 hackathon demo](https://awaaz-relay-eight.vercel.app/demo.mp4) · [Play with English captions](https://awaaz-relay-eight.vercel.app/demo) · [Browse nine feature guides](https://awaaz-relay-eight.vercel.app/demo#tour)
 
 With permission, put a call on speaker. On a second device, tap Listen, read the caption and type a reply. Review it before tapping Speak. In person, turn the screen to show only your answer. Families can practise asking one question at a time, and a person recovering can prepare one update for visitors without showing private notes.
 

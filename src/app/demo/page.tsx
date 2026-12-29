@@ -16,7 +16,7 @@ export default function Demo() {
       <main className="storyMain">
         <section className="demoIntro" aria-labelledby="demo-title">
           <div>
-            <span className="eyebrow">Sarvam Year-End Hackathon · 1:58</span>
+            <span className="eyebrow">Sarvam Year-End Hackathon · 2:20</span>
             <h1 id="demo-title">
               Your words.
               <br />
